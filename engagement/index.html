@@ -68,6 +68,7 @@ textarea{min-height:90px;resize:vertical}
 .choice input:checked + label{border-color:var(--gum);background:var(--gum);color:#fff}
 .choice input:focus-visible + label{outline:2px solid var(--clay);outline-offset:2px}
 .hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+.for{display:none;margin:0;font:600 22px/1.2 Fraunces,Georgia,serif;color:var(--gum-dark)}
 .err{color:var(--bad);font-size:14px;margin:0}
 #done{display:none;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:36px 20px}
 #done h3{font:600 30px/1.1 Fraunces,Georgia,serif;margin:0 0 10px;color:var(--gum-dark)}
@@ -99,11 +100,11 @@ footer{padding:40px 0 56px;text-align:center;color:var(--muted);font-size:14px}
     <p class="note" id="rsvpBy"></p>
 
     <form id="form" novalidate>
-      <div>
-        <span class="lbl">Who's replying? <span class="hint">Put everyone on your invite</span></span>
-        <div class="names" id="names"></div>
-        <button type="button" class="add" id="addName">+ Add another person</button>
+      <div id="whoWrap">
+        <label for="name">Your name <span class="hint">First and last</span></label>
+        <input type="text" id="name" maxlength="80" autocomplete="name" placeholder="First and last name">
       </div>
+      <p class="for" id="forWho"></p>
 
       <div>
         <span class="lbl">Can you make it?</span>
@@ -118,7 +119,7 @@ footer{padding:40px 0 56px;text-align:center;color:var(--muted);font-size:14px}
         <input type="text" id="dietary" maxlength="300" placeholder="Vegetarian, gluten free, allergies…">
       </div>
 
-      <div>
+      <div id="emailWrap">
         <label for="email">Your email <span class="hint">Optional, for updates</span></label>
         <input type="email" id="email" maxlength="120" autocomplete="email" placeholder="you@email.com">
       </div>
@@ -208,22 +209,18 @@ $('#cal').addEventListener('click', () => {
 
 $('#rsvpBy').textContent = EVENT.rsvpBy ? `Please let us know by ${EVENT.rsvpBy}.` : '';
 
-// names
-const names = $('#names');
-function addName(value='', first=false){
-  if (names.children.length >= 8) return;
-  const row = document.createElement('div');
-  row.className = 'name-row';
-  row.innerHTML = `<input type="text" maxlength="80" autocomplete="${first?'name':'off'}" placeholder="${first?'First and last name':'Their first and last name'}" aria-label="Name">` +
-    (first ? '' : '<button type="button" aria-label="Remove">×</button>');
-  row.querySelector('input').value = value;
-  const rm = row.querySelector('button');
-  if (rm) rm.addEventListener('click', () => row.remove());
-  names.appendChild(row);
-  if (!first) row.querySelector('input').focus();
+// personal link: ?g=<code> carries the guest's name, so there are no plus ones
+let guest = '';
+try {
+  const g = new URLSearchParams(location.search).get('g');
+  if (g) guest = decodeURIComponent(escape(atob(g.replace(/-/g,'+').replace(/_/g,'/')))).trim();
+} catch (x) { guest = ''; }
+if (guest) {
+  $('#whoWrap').style.display = 'none';
+  $('#emailWrap').style.display = 'none';
+  $('#forWho').textContent = 'Hi ' + guest.split(/\s+/)[0] + ',';
+  $('#forWho').style.display = 'block';
 }
-addName('', true);
-$('#addName').addEventListener('click', () => addName());
 
 // show dietary only for yes
 function syncDiet(){ $('#dietWrap').style.display = $('#no').checked ? 'none' : 'block'; }
@@ -234,16 +231,16 @@ const err = $('#err'), send = $('#send');
 $('#form').addEventListener('submit', async e => {
   e.preventDefault();
   err.textContent = '';
-  const list = [...names.querySelectorAll('input')].map(i => i.value.trim()).filter(Boolean);
+  const name = guest || $('#name').value.trim();
   const coming = (document.querySelector('input[name=coming]:checked') || {}).value;
-  if (!list.length) { err.textContent = 'Pop your name in first.'; names.querySelector('input').focus(); return; }
-  if (list.some(n => n.split(/\s+/).length < 2)) { err.textContent = 'Please add first and last names so we can find you on the list.'; return; }
+  if (!name) { err.textContent = 'Pop your name in first.'; $('#name').focus(); return; }
+  if (!guest && name.split(/\s+/).length < 2) { err.textContent = 'Please add your first and last name so we can find you on the list.'; return; }
   if (!coming) { err.textContent = 'Let us know if you can make it.'; return; }
   const email = $('#email').value.trim();
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'That email doesn\'t look quite right.'; return; }
 
   const data = {
-    names: list, coming, email,
+    names: [name], coming, email: guest ? '' : email, viaLink: !!guest,
     dietary: coming === 'yes' ? $('#dietary').value.trim() : '',
     message: $('#message').value.trim(),
     website: $('#website').value
@@ -256,7 +253,7 @@ $('#form').addEventListener('submit', async e => {
     const res = await fetch(EVENT.endpoint, { method: 'POST', body: JSON.stringify(data) });
     const out = await res.json();
     if (!out.ok) throw new Error(out.error || 'Failed');
-    done(list, coming);
+    done(name, coming);
   } catch (x) {
     err.textContent = 'That didn\'t send. Check your signal and try again, or message Pete or Sarah.';
   } finally {
@@ -264,9 +261,8 @@ $('#form').addEventListener('submit', async e => {
   }
 });
 
-function done(list, coming){
-  const first = list.map(n => n.split(/\s+/)[0]);
-  const who = first.length > 1 ? first.slice(0,-1).join(', ') + ' and ' + first.slice(-1) : first[0];
+function done(name, coming){
+  const who = name.split(/\s+/)[0];
   $('#doneTitle').textContent = coming === 'yes' ? `See you there, ${who}!` : `Thanks for letting us know, ${who}`;
   $('#doneText').textContent = coming === 'yes'
     ? 'You\'re on the list. We\'ll be in touch closer to the day.'
