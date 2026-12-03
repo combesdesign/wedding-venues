@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Pete &amp; Sarah are engaged</title>
+<meta property="og:title" content="Pete &amp; Sarah are engaged">
+<meta property="og:description" content="Come celebrate with us. Tap to see the details and RSVP.">
+<meta property="og:image" content="https://combesdesign.github.io/wedding-venues/engagement/art.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f4efe6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4efe6; --ink:#1f2a24; --muted:#5d675f; --line:#d9d1c2;
+  --gum:#3f5a4a; --gum-dark:#2e4537; --clay:#b8643c; --card:#fbf8f2;
+  --ok:#2f6b45; --bad:#9a3b2b;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif}
+a{color:var(--gum)}
+.wrap{max-width:640px;margin:0 auto;padding:0 20px}
+#draft{display:none;background:#fff3cd;color:#6b5200;text-align:center;font-size:13px;padding:8px 12px}
+
+/* hero */
+.hero{padding:28px 0 8px}
+.art{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 18px 40px -22px rgba(31,42,36,.45)}
+.type-hero{display:none;text-align:center;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:64px 24px 56px}
+.type-hero .kicker{letter-spacing:.24em;text-transform:uppercase;font-size:12px;color:var(--muted)}
+.type-hero h1{font:600 clamp(44px,12vw,72px)/1 Fraunces,Georgia,serif;margin:18px 0 10px;color:var(--gum-dark)}
+.type-hero .amp{color:var(--clay);font-style:italic;font-weight:400}
+.type-hero p{margin:0;font:400 20px/1.3 Fraunces,Georgia,serif;color:var(--ink)}
+
+/* details */
+h2{font:600 28px/1.15 Fraunces,Georgia,serif;margin:0 0 14px;color:var(--gum-dark)}
+section{padding:36px 0 8px}
+.details{display:grid;gap:12px}
+.row{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.row .k{min-width:84px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding-top:3px}
+.row .v{font-weight:500}
+.row .v small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{appearance:none;border:0;border-radius:999px;padding:12px 18px;font:600 15px Inter,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-ghost{background:transparent;border:1px solid var(--gum);color:var(--gum)}
+.btn-main{background:var(--gum);color:#fff;width:100%;justify-content:center;padding:16px;font-size:16px}
+.btn-main:hover{background:var(--gum-dark)}
+.btn-main[disabled]{opacity:.6;cursor:wait}
+.note{color:var(--muted);font-size:15px}
+
+/* form */
+form{display:grid;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 18px}
+label,.lbl{display:block;font-weight:600;margin-bottom:6px}
+.hint{font-weight:400;color:var(--muted);font-size:14px}
+input[type=text],input[type=email],textarea{width:100%;font:16px Inter,sans-serif;padding:13px 14px;border:1px solid #cfc6b5;border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus{outline:2px solid var(--gum);outline-offset:1px;border-color:var(--gum)}
+textarea{min-height:90px;resize:vertical}
+.names{display:grid;gap:10px}
+.name-row{display:flex;gap:8px}
+.name-row button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:10px;width:48px;font-size:20px;color:var(--muted);cursor:pointer}
+.add{background:none;border:0;color:var(--gum);font:600 15px Inter,sans-serif;padding:4px 0;cursor:pointer;justify-self:start}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice label{margin:0;text-align:center;border:1.5px solid #cfc6b5;border-radius:12px;padding:14px 8px;background:#fff;cursor:pointer;font-weight:600}
+.choice input:checked + label{border-color:var(--gum);background:var(--gum);color:#fff}
+.choice input:focus-visible + label{outline:2px solid var(--clay);outline-offset:2px}
+.hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+.err{color:var(--bad);font-size:14px;margin:0}
+#done{display:none;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:36px 20px}
+#done h3{font:600 30px/1.1 Fraunces,Georgia,serif;margin:0 0 10px;color:var(--gum-dark)}
+footer{padding:40px 0 56px;text-align:center;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div id="draft">Draft page. Some details still to confirm.</div>
+
+<div class="wrap">
+  <header class="hero">
+    <!-- Pete's artwork: save it in this folder as art.jpg (about 1600px wide) -->
+    <img class="art" id="art" src="art.jpg" alt="Pete and Sarah's engagement party invitation">
+    <div class="type-hero" id="typeHero">
+      <div class="kicker">You're invited</div>
+      <h1>Pete <span class="amp">&amp;</span> Sarah</h1>
+      <p>are engaged. Come celebrate with us.</p>
+    </div>
+  </header>
+
+  <section>
+    <h2>The details</h2>
+    <div class="details" id="details"></div>
+    <div class="actions" id="actions"></div>
+  </section>
+
+  <section id="rsvp">
+    <h2>RSVP</h2>
+    <p class="note" id="rsvpBy"></p>
+
+    <form id="form" novalidate>
+      <div>
+        <span class="lbl">Who's replying? <span class="hint">Put everyone on your invite</span></span>
+        <div class="names" id="names"></div>
+        <button type="button" class="add" id="addName">+ Add another person</button>
+      </div>
+
+      <div>
+        <span class="lbl">Can you make it?</span>
+        <div class="choice">
+          <input type="radio" name="coming" id="yes" value="yes"><label for="yes">Wouldn't miss it</label>
+          <input type="radio" name="coming" id="no" value="no"><label for="no">Sadly can't</label>
+        </div>
+      </div>
+
+      <div id="dietWrap">
+        <label for="dietary">Any dietary needs? <span class="hint">Optional</span></label>
+        <input type="text" id="dietary" maxlength="300" placeholder="Vegetarian, gluten free, allergies…">
+      </div>
+
+      <div>
+        <label for="email">Your email <span class="hint">Optional, for updates</span></label>
+        <input type="email" id="email" maxlength="120" autocomplete="email" placeholder="you@email.com">
+      </div>
+
+      <div>
+        <label for="message">A message for us <span class="hint">Optional</span></label>
+        <textarea id="message" maxlength="1000"></textarea>
+      </div>
+
+      <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
+
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn btn-main" id="send" type="submit">Send RSVP</button>
+    </form>
+
+    <div id="done" role="status">
+      <h3 id="doneTitle">Thank you!</h3>
+      <p id="doneText"></p>
+      <button class="btn btn-ghost" id="again" type="button">Change your RSVP</button>
+    </div>
+  </section>
+
+  <footer>Questions? Message Pete or Sarah.</footer>
+</div>
+
+<script>
+// ============================================================
+// EDIT THE PARTY DETAILS HERE
+// ============================================================
+const EVENT = {
+  draft: true,                          // set to false once the details are final
+  title: "Pete & Sarah's engagement party",
+  dayText: "Saturday 3 April 2027",
+  timeText: "From 3pm",
+  start: "2027-04-03T15:00:00+11:00",   // for the calendar button
+  end:   "2027-04-03T23:59:00+11:00",
+  place: "TBC",
+  placeNote: "Address coming soon",
+  mapUrl: "",                           // Google Maps link
+  dress: "Country chic",
+  stay: "",                             // eg "Rooms in Mudgee, about 30 mins away"
+  rsvpBy: "Sunday 31 January 2027",
+  endpoint: ""                          // Google Apps Script web app URL
+};
+// ============================================================
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+if (EVENT.draft) $('#draft').style.display = 'block';
+
+// artwork, with a typographic fallback until art.jpg is uploaded
+const art = $('#art');
+function showType(){ art.style.display='none'; $('#typeHero').style.display='block'; }
+art.addEventListener('error', showType);
+if (art.complete && !art.naturalWidth) showType();
+
+// details
+const rows = [
+  ['When', EVENT.dayText, EVENT.timeText],
+  ['Where', EVENT.place, EVENT.placeNote],
+  ['Wear', EVENT.dress, ''],
+  ['Stay', EVENT.stay, '']
+].filter(r => r[1]);
+$('#details').innerHTML = rows.map(r =>
+  `<div class="row"><div class="k">${esc(r[0])}</div><div class="v">${esc(r[1])}${r[2] ? `<small>${esc(r[2])}</small>` : ''}</div></div>`
+).join('');
+
+// buttons: map + calendar
+const acts = [];
+if (EVENT.mapUrl && /^https:\/\//.test(EVENT.mapUrl)) acts.push(`<a class="btn btn-ghost" href="${esc(EVENT.mapUrl)}" target="_blank" rel="noopener">Open in Maps</a>`);
+acts.push(`<button class="btn btn-ghost" id="cal" type="button">Add to calendar</button>`);
+$('#actions').innerHTML = acts.join('');
+$('#cal').addEventListener('click', () => {
+  const f = d => new Date(d).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  const where = [EVENT.place, EVENT.placeNote].filter(x => x && x !== 'TBC').join(', ');
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PeteSarah//Invite//EN','BEGIN:VEVENT',
+    'UID:engagement-pete-sarah-2027@combesdesign','DTSTAMP:'+f(new Date()),
+    'DTSTART:'+f(EVENT.start),'DTEND:'+f(EVENT.end),
+    'SUMMARY:'+EVENT.title,'LOCATION:'+where,'URL:'+location.href.split('#')[0],
+    'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ics], {type:'text/calendar'}));
+  a.download = 'pete-sarah-engagement.ics';
+  document.body.appendChild(a); a.click(); a.remove();
+});
+
+$('#rsvpBy').textContent = EVENT.rsvpBy ? `Please let us know by ${EVENT.rsvpBy}.` : '';
+
+// names
+const names = $('#names');
+function addName(value='', first=false){
+  if (names.children.length >= 8) return;
+  const row = document.createElement('div');
+  row.className = 'name-row';
+  row.innerHTML = `<input type="text" maxlength="80" autocomplete="${first?'name':'off'}" placeholder="${first?'First and last name':'Their first and last name'}" aria-label="Name">` +
+    (first ? '' : '<button type="button" aria-label="Remove">×</button>');
+  row.querySelector('input').value = value;
+  const rm = row.querySelector('button');
+  if (rm) rm.addEventListener('click', () => row.remove());
+  names.appendChild(row);
+  if (!first) row.querySelector('input').focus();
+}
+addName('', true);
+$('#addName').addEventListener('click', () => addName());
+
+// show dietary only for yes
+function syncDiet(){ $('#dietWrap').style.display = $('#no').checked ? 'none' : 'block'; }
+document.querySelectorAll('input[name=coming]').forEach(r => r.addEventListener('change', syncDiet));
+
+// submit
+const err = $('#err'), send = $('#send');
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault();
+  err.textContent = '';
+  const list = [...names.querySelectorAll('input')].map(i => i.value.trim()).filter(Boolean);
+  const coming = (document.querySelector('input[name=coming]:checked') || {}).value;
+  if (!list.length) { err.textContent = 'Pop your name in first.'; names.querySelector('input').focus(); return; }
+  if (list.some(n => n.split(/\s+/).length < 2)) { err.textContent = 'Please add first and last names so we can find you on the list.'; return; }
+  if (!coming) { err.textContent = 'Let us know if you can make it.'; return; }
+  const email = $('#email').value.trim();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'That email doesn\'t look quite right.'; return; }
+
+  const data = {
+    names: list, coming, email,
+    dietary: coming === 'yes' ? $('#dietary').value.trim() : '',
+    message: $('#message').value.trim(),
+    website: $('#website').value
+  };
+
+  if (!EVENT.endpoint) { err.textContent = 'RSVPs open soon. Check back in a few days.'; return; }
+
+  send.disabled = true; send.textContent = 'Sending…';
+  try {
+    const res = await fetch(EVENT.endpoint, { method: 'POST', body: JSON.stringify(data) });
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.error || 'Failed');
+    done(list, coming);
+  } catch (x) {
+    err.textContent = 'That didn\'t send. Check your signal and try again, or message Pete or Sarah.';
+  } finally {
+    send.disabled = false; send.textContent = 'Send RSVP';
+  }
+});
+
+function done(list, coming){
+  const first = list.map(n => n.split(/\s+/)[0]);
+  const who = first.length > 1 ? first.slice(0,-1).join(', ') + ' and ' + first.slice(-1) : first[0];
+  $('#doneTitle').textContent = coming === 'yes' ? `See you there, ${who}!` : `Thanks for letting us know, ${who}`;
+  $('#doneText').textContent = coming === 'yes'
+    ? 'You\'re on the list. We\'ll be in touch closer to the day.'
+    : 'We\'ll miss you. We\'ll raise one for you on the night.';
+  $('#form').style.display = 'none';
+  $('#done').style.display = 'block';
+  $('#done').scrollIntoView({behavior:'smooth', block:'center'});
+}
+$('#again').addEventListener('click', () => {
+  $('#done').style.display = 'none';
+  $('#form').style.display = 'grid';
+});
+</script>
+</body>
+</html>
