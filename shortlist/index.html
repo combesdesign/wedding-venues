@@ -7,6 +7,8 @@
 <title>Our venue shortlist · Pete & Sarah</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
@@ -74,6 +76,18 @@ dd{margin:0}
 .links a{flex:1 1 auto;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0 14px;border-radius:12px;font:600 14px Inter,sans-serif;text-decoration:none;border:1.5px solid var(--sea);color:var(--sea)}
 .links a.pdf{background:var(--sea);color:#fff}
 .note{color:var(--soft);font-size:13px;margin-top:26px;max-width:70ch}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:var(--sea2);aspect-ratio:16/10}
+.gal::-webkit-scrollbar{display:none}
+.gal img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start;display:block}
+.galw{position:relative}
+.galw .cnt{position:absolute;right:10px;bottom:10px;background:#000a;color:#fff;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;pointer-events:none}
+.nophoto{aspect-ratio:16/10;display:grid;place-items:center;background:linear-gradient(160deg,var(--sea2),light-dark(#f4ecdc,#1b3250));color:var(--soft);font-size:14px}
+#map{height:clamp(300px,45vh,440px);border-radius:18px;margin-top:20px;border:1px solid var(--line);z-index:1}
+.pinn{background:var(--sea);color:#fff;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px Inter,sans-serif;border:2px solid #fff;box-shadow:0 2px 6px #0005}
+.leaflet-popup-content{font:14px/1.4 Inter,sans-serif;margin:10px 12px}
+.leaflet-popup-content b{font:600 16px Fraunces,serif}
+.leaflet-popup-content a{color:#1f63b5;font-weight:600}
+.card{scroll-margin-top:70px}.card.flash{box-shadow:0 0 0 3px var(--sun)}
 </style>
 </head>
 <body>
@@ -82,6 +96,7 @@ dd{margin:0}
 <h1>Our wedding venue shortlist</h1>
 <p class="lede">Early October 2027, 60 guests, 3 nights. Every venue we've been talking to: what it costs, the good bits, the catch, and the PDFs they sent. Prices in A$ at about A$1.65 to the euro.</p>
 <p class="lede" id="updated"></p>
+<div id="map" role="region" aria-label="Map of the venues"></div>
 </div></header>
 <nav class="bar" aria-label="Sort venues"><div class="wrap" id="sorts"></div></nav>
 <main><div class="wrap">
@@ -96,104 +111,104 @@ const PDF = "pdfs/";
 const GM = id => "https://mail.google.com/mail/u/combesdesign@gmail.com/#all/" + id;
 // t: y yes, n no, q not sure, in TICKS order. c: costs in COSTS order, null = not priced yet
 const V = [
-{n:"Auraterrae",w:"Polignano a Mare, Puglia, Italy",url:"https://www.masseriaauraterrae.com/en",t:"yynyyynyy",s:50,
+{n:"Auraterrae",ll:[40.995, 17.218],ph:[],w:"Polignano a Mare, Puglia, Italy",url:"https://www.masseriaauraterrae.com/en",t:"yynyyynyy",s:50,
  c:[79200,5445,11880,25245,17985,4851,13200],tot:157806,pay:75306,
  pros:["Sea views and a chapel","Live Apulian food stations","Wedding menu €255 pp includes wine","Music till 2am","Sister property as a wet weather backup","Holding 8 to 10 Oct for you"],
  cons:["Sleeps 50, so 10 stay nearby","Rooms are €16k a night","Pool is off limits during evening events","Music, flowers, SIAE and transfers extra"],
  dates:"8 to 10 Oct, held a few more days past 7 Dec",music:"2am. Extra bar hour €900",dep:"€5k non refundable on signing, then 30% of rooms within 60 days, 30% of rooms 60 days out, 80% of the event 15 days out",
  next:"Franco's holding 8 to 10 Oct a few more days",pdfs:[["Proposal","auraterrae-proposal.pdf"]],mail:"1a222f0171323a49"},
-{n:"Château du Doux",w:"Dordogne valley, France",url:"https://www.chateaududoux.com/",t:"ynyyyyyyn",s:70,
+{n:"Château du Doux",ll:[44.99, 1.858],ph:["photos/doux-1.jpg", "photos/doux-2.jpg", "photos/doux-3.jpg"],w:"Dordogne valley, France",url:"https://www.chateaududoux.com/",t:"ynyyyyyyn",s:70,
  c:[21879,25575,0,9405,11880,0,0],tot:68739,pay:-21261,
  pros:["All inclusive: planning and on the day coordination","€3.5k weekend open bar included","Pizza night, breakfasts, brunch and BBQ for €120 pp","10% off rooms and venue if booked in December","Free trial stay for you two"],
  cons:["Inland, hours from the sea","Packages only go up to 70 guests","Bar staff finish at 1am"],
  dates:"Fri 8 to Mon 11 Oct (also 1 to 4 Oct)",music:"Bar staff till 1am",dep:"20% on booking, 30% second payment, 50% final",
  next:"Reply to Clive if keen. 10% off if booked in December",pdfs:[["Wedding brochure","doux-brochure.pdf"]],mail:"1a233460d35adc44"},
-{n:"Les Carrasses",w:"Near Béziers, France",url:"https://www.lescarrasses.com/",t:"ynyyyyyyq",s:90,
+{n:"Les Carrasses",ll:[43.367, 3.027],ph:["photos/carrasses-1.jpg", "photos/carrasses-2.jpg", "photos/carrasses-3.jpg", "photos/carrasses-4.jpg"],w:"Near Béziers, France",url:"https://www.lescarrasses.com/",t:"ynyyyyyyq",s:90,
  c:[34510,18975,8679,19520,16104,13613,0],tot:111400,pay:21400,
  pros:["Whole estate to yourselves, sleeps 90","Planner included","€5k off if signed by 31 Dec","Drinks packages in the quote","Guests can book and pay their own rooms","Music till 2am","Your room and breakfast free on the wedding night","Heated infinity pool, spa, bikes, tennis and wine tastings"],
  cons:["Inland, 30 to 40 mins to the beach","Guests share rooms (30 rooms for 60)"],
  dates:"8 to 11 Oct, asked them to hold it",music:"2am",dep:"€5k off if signed by 31 Dec. First payment €17,379 by mid Jan. €2k security deposit you get back",
  next:"Full quote in. Sign by 31 Dec for the €5k off",pdfs:[["Full quote","carrasses-quote.pdf"]],mail:"1a2314e158d1dea3"},
-{n:"Château l'Hospitalet",w:"Narbonne, France",url:"https://chateau-hospitalet.com/pages/evenement-mariages",t:"yyyyyqqnq",s:82,
+{n:"Château l'Hospitalet",ll:[43.172, 3.11],ph:["https://chateau-hospitalet.com/cdn/shop/files/Vue-ensemble-chateau-hospitalet-credi-gilles-deschamps_1.jpg?v=1713791136&width=1400", "https://chateau-hospitalet.com/cdn/shop/files/HospitaletBeach-_c_mademoisellezoomwedding_82.jpg?v=1794935511&width=1400", "https://chateau-hospitalet.com/cdn/shop/files/Nikita_Burtsev_Jasmine_Max-10.jpg?v=1794935515&width=1400"],w:"Narbonne, France",url:"https://chateau-hospitalet.com/pages/evenement-mariages",t:"yyyyyqqnq",s:82,
  c:[null,null,null,null,null,null,13200],tot:null,pay:null,
  pros:["5 star Gérard Bertrand wine resort, 6 km from the sea","Sleeps 82","Two restaurants, including a gourmet one","Pool and spa","Fri 8 to Mon 11 Oct free","Fully custom quotes"],
  cons:["Beach club shuts mid September","5 star resort, so likely pricey","Their proposal PDF is too big to add here, open it in the email"],
  dates:"Fri 8 to Mon 11 Oct free",music:"Asked, waiting to hear",dep:"Not said yet",
  next:"Waiting on Emma's rough prices and the hold",pdfs:[],mail:"1a22f9b5d04716ee"},
-{n:"Borgo Ritella",w:"Fasano, Puglia, Italy",url:"https://www.masseriaborgoritella.it/",t:"nqnyyynyy",s:38,
+{n:"Borgo Ritella",ll:[40.835, 17.36],ph:["photos/borgo-1.jpg", "photos/borgo-2.jpg", "photos/borgo-3.jpg", "photos/borgo-4.jpg"],w:"Fasano, Puglia, Italy",url:"https://www.masseriaborgoritella.it/",t:"nqnyyynyy",s:38,
  c:[49500,6600,4950,16830,8250,10000,13200],tot:109330,pay:35830,
  pros:["Exclusive use with rooms and breakfast, €30k for 3 nights","Chapel on site","Guests staying nearby can use the pool, spa and bar","Drinks included with the food","Live mozzarella making, fireworks allowed","Music till 2am"],
  cons:["Sleeps only 38","Kitchen caps at 60","Not free 8 to 10 Oct, only from the 11th"],
  dates:"Holding 11 to 14 Oct (also free 18 to 22 or from 25 Oct)",music:"2am",dep:"30% non refundable on signing, rest 90 days before",
  next:"Holding 11 to 14 Oct till about 7 Dec. Erica offered a call",pdfs:[["Wedding brochure","borgo-ritella-brochure.pdf"]],mail:"1a21cb51a76a4ad1"},
-{n:"Calderisi",w:"Savelletri, Puglia, Italy",url:"https://www.masseriacalderisi.com/",t:"nynyyyqyn",s:48,
+{n:"Calderisi",ll:[40.87, 17.395],ph:[],w:"Savelletri, Puglia, Italy",url:"https://www.masseriacalderisi.com/",t:"nynyyyqyn",s:48,
  c:[92268,2475,17325,30030,17903,8085,13200],tot:181286,pay:100286,
  pros:["Private beach club","Heated pool","Music till 3am","Olive Mill after party till 5am"],
  cons:["Only free 15 to 16 Oct, and another couple has it on hold","Food billed for at least 70","Most expensive of the lot"],
  dates:"Only 15 to 16 Oct, on hold for another couple",music:"3am (Olive Mill till 5am, extra)",dep:"Not said",
  next:"Probably out unless the dates free up",pdfs:[["Sample proposal","calderisi-sample-proposal.pdf"]],mail:"1a2233d4dc2e9b6f"},
-{n:"Villa Cenci",w:"Cisternino, Puglia, Italy",url:"https://www.wedinspire.com/wedding-venues/puglia/villa-cenci-relais-masseria/",t:"nyyyyyqyn",s:68,
+{n:"Villa Cenci",ll:[40.742, 17.425],ph:["https://www.wedinspire.com/wp-content/uploads/2022/08/Villa-Cenci-Relais-Masseria-2-scaled.jpg", "https://www.wedinspire.com/wp-content/uploads/2022/08/Villa-Cenci-Relais-Masseria.jpg", "https://www.wedinspire.com/wp-content/uploads/2022/08/inspiration_wed_0260.jpg", "https://www.wedinspire.com/wp-content/uploads/2022/08/image00026.jpg"],w:"Cisternino, Puglia, Italy",url:"https://www.wedinspire.com/wedding-venues/puglia/villa-cenci-relais-masseria/",t:"nyyyyyqyn",s:68,
  c:[27225,0,5445,14850,9900,3960,13200],tot:74580,pay:-15420,
  pros:["Exclusive use of all 34 rooms, €5,500 a night","Own beach club 15 mins away, cheaper parties there","Wedding menu €150 pp with wine and cake","Free DJ for the after party (2027 promo)","Only €1k a night deposit plus €1k for the wedding","Suite free for you two on the wedding night"],
  cons:["Inland","Not free 8 to 11 Oct","Outdoor music stops at midnight (party moves inside)","In house catering only"],
  dates:"5 to 8, 9 to 12 or 15 to 18 Oct",music:"Outdoors till midnight, then inside with a free DJ",dep:"€1k a night for the rooms plus €1k to confirm the wedding",
  next:"Chiara offered a call Fri 9 or 9:30am Italian time (7 or 7:30pm Sydney)",pdfs:[],mail:null},
-{n:"Forte Benedek",w:"Lake Garda, Italy",url:"https://www.fortebenedek.com/",t:"ynnyynqyn",s:40,
+{n:"Forte Benedek",ll:[45.505, 10.733],ph:["https://fortebenedek.com/wp-content/uploads/revslider/k-beach-club-1-15/forte-video_1572-1024x576.jpeg", "https://fortebenedek.com/wp-content/uploads/2026/12/relais-forte-benedek-abendessen-pasta-im-restaurant-1536x960.webp"],w:"Lake Garda, Italy",url:"https://www.fortebenedek.com/",t:"ynnyynqyn",s:40,
  c:[27951,14738,6316,14157,14810,3703,13200],tot:94875,pay:19875,
  pros:["Ceremony on the castle's grass roof with lake views","Heated infinity pool at their K Club","15 mins from Verona airport","€45k plus VAT covers 3 nights for 60"],
  cons:["Lake, not sea","Sleeps 40, so about 20 stay nearby","Music goes quiet outside after 11pm","€6k deposit is non refundable"],
  dates:"Thu 7 to Sun 10 Oct, or 14 to 17 Oct",music:"Background outdoors after 11pm, indoors till 1am",dep:"€6k non refundable deposit",
  next:"Waiting on answers to your questions",pdfs:[["3 night wedding package","forte-benedek-3-nights.pdf"]],mail:"1a2326cfc9b96d1c"},
-{n:"Giardini del Fuenti",w:"Amalfi Coast, Italy",url:"https://www.giardinidelfuenti.com/",t:"nynnynnyn",s:0,
+{n:"Giardini del Fuenti",ll:[40.666, 14.716],ph:["https://www.giardinidelfuenti.com/wp-content/uploads/2024/07/GDF_small.jpg"],w:"Amalfi Coast, Italy",url:"https://www.giardinidelfuenti.com/",t:"nynnynnyn",s:0,
  c:[0,34221,7920,30195,48312,9662,13200],tot:143510,pay:98510,
  pros:["Right on the sea","Michelin starred chef","Only one wedding a week","Indoor club for wet weather","Use any suppliers you like"],
  cons:["Nobody stays on site, guests book hotels within 2 km","No pool","Only free 2 to 3 Oct","A one day venue, not a 3 night stay"],
  dates:"Sat 2 to Sun 3 Oct only",music:"12:30am in the garden, club till 3am for €6k extra",dep:"Not said",
  next:"Park it",pdfs:[],mail:"1a2316dc63d18ff6"},
-{n:"Château de Jalesnes",w:"Loire Valley, France",url:"https://www.chateaudejalesnes.com/",t:"ynyqyyyyn",s:65,
+{n:"Château de Jalesnes",ll:[47.392, 0.02],ph:["https://chateaudejalesnes.com/wp-content/uploads/elementor/thumbs/Chateau-de-Jalesnes-Homepage-rkd8yimwh9gdk83mub7pfjwyvpbsa4dloxki3gryqg.webp", "https://chateaudejalesnes.com/wp-content/uploads/elementor/thumbs/1-Front-Ceremony-rkd8ygr83ldsx06d5aegake1oxl1uq650o9j4wur2w.webp", "https://chateaudejalesnes.com/wp-content/uploads/elementor/thumbs/17-pool-rkd8ync3ffmt69wt2v8ua0q9umomclw9dktxhukzvc.webp", "https://chateaudejalesnes.com/wp-content/uploads/elementor/thumbs/14-banquet-hall-rkd8yp7rt3pdthu2rw23f0971efcs03q1u4wgei7iw.webp"],w:"Loire Valley, France",url:"https://www.chateaudejalesnes.com/",t:"ynyqyyyyn",s:65,
  c:[114345,0,0,0,0,0,0],tot:114345,pay:24345,
  pros:["All inclusive from €69,300 for 60","Rooms for 65","All food and drink","Flowers, decor, live musicians, sound and lighting","Coordination team included","No noise limits in the chapel","Fast train from Paris airport"],
  cons:["Inland in the Loire, nowhere near the beach","Need to check it's 3 nights","Pool not mentioned yet"],
  dates:"Weekend of 8 Oct free",music:"No time or noise limits in the chapel",dep:"Not said",
  next:"Wendy wants a call. Ask about nights and a pool",pdfs:[],mail:null},
-{n:"Château de Cassis",w:"Cassis, France",url:"https://www.chateaudecassis.com/",t:"yynyyynyn",s:20,
+{n:"Château de Cassis",ll:[43.21, 5.545],ph:["https://www.chateaudecassis.com/assets/images/suite_camille.png", "https://www.chateaudecassis.com/assets/images/suite_charlotte.png"],w:"Cassis, France",url:"https://www.chateaudecassis.com/",t:"yynyyynyn",s:20,
  c:[22523,33000,null,17325,null,null,13200],tot:null,pay:null,
  pros:["Medieval fortress on the cliffs","Ceremony looking straight out to sea","Heated pool and poolside dining","Venue hire 6pm to 4am","Weekend of 9 Oct free"],
  cons:["Sleeps only 20 (8 rooms)","Set caterer at €150 to 200 a head before drinks","2 security guards required","Pool closed on the night and at brunch, so no pool recovery day"],
  dates:"Weekend of 9 Oct free",music:"Venue hire 6pm to 4am",dep:"Not said",
  next:"Decide if it's worth it without everyone on site",pdfs:[],mail:null},
-{n:"The Podere",w:"Chianti, Tuscany, Italy",url:"https://www.thepodere.com/",t:"ynnyyqyyn",s:42,
+{n:"The Podere",ll:[43.47, 11.25],ph:["photos/podere-1.jpg", "photos/podere-2.jpg", "photos/podere-3.jpg", "photos/podere-4.jpg"],w:"Chianti, Tuscany, Italy",url:"https://www.thepodere.com/",t:"ynnyyqyyn",s:42,
  c:[101475,0,0,0,13200,0,0],tot:114675,pay:38175,
  pros:["Fri 8 to Mon 11 Oct free","Exclusive use €12k a night","Essenza package about €61.5k for 3 nights and 50 guests","Panoramic pool","Private house for getting ready","Estate wines, cooking classes, truffle hunting","Their team helps plan"],
  cons:["Inland","Max 60 guests, sleeps 42","Brand new, first wedding May 2027","Extra guests and day 3 food cost extra"],
  dates:"Fri 8 to Mon 11 Oct free",music:"Not said yet",dep:"Not said",
  next:"Joanna asked for your rough budget",pdfs:[["Presentation","podere-presentation.pdf"]],mail:"1a231d33efbd3006"},
-{n:"Masseria Grieco",w:"Ostuni, Puglia, Italy",url:"https://www.masseriagrieco.com/",t:"qyyyyqqnn",s:60,
+{n:"Masseria Grieco",ll:[40.735, 17.56],ph:[],w:"Ostuni, Puglia, Italy",url:"https://www.masseriagrieco.com/",t:"qyyyyqqnn",s:60,
  c:[45375,null,null,null,null,null,13200],tot:null,pay:null,
  pros:["Sleeps all 60 in 25 rooms","Infinity pool","Trulli and fairy lights","5 km from the sea","Listed at €25 to 30k"],
  cons:["Not contacted yet","Not sure if the price includes rooms"],
  dates:"Not asked yet",music:"Not asked yet",dep:"Not asked yet",next:"Send an enquiry",pdfs:[],mail:null},
-{n:"Les Oliviers de Palombaggia",w:"Porto-Vecchio, Corsica",url:"https://www.frenchweddingstyle.com/wedding-venues/les-oliviers-de-palombaggia/",t:"qynyqqqnn",s:48,
+{n:"Les Oliviers de Palombaggia",ll:[41.565, 9.33],ph:["https://frenchweddingstyle.com/cdn-cgi/image/quality=80,format=auto,fit=cover,width=1200,height=750/https://cdn.frenchweddingstyle.com/2025/10/oliviers-de-palombaggia-corsica-wedding-venue.jpg", "https://frenchweddingstyle.com/cdn-cgi/image/quality=80,format=auto,fit=cover,width=1200/https://cdn.frenchweddingstyle.com/venues/les-oliviers-de-palombaggia/les-oliviers-de-palombaggia-wedding-venue-france-1.jpg", "https://frenchweddingstyle.com/cdn-cgi/image/quality=80,format=auto,fit=cover,width=1200/https://cdn.frenchweddingstyle.com/venues/les-oliviers-de-palombaggia/les-oliviers-de-palombaggia-wedding-venue-france-3.jpg"],w:"Porto-Vecchio, Corsica",url:"https://www.frenchweddingstyle.com/wedding-venues/les-oliviers-de-palombaggia/",t:"qynyqqqnn",s:48,
  c:[63525,null,null,null,null,null,13200],tot:null,pay:null,
  pros:["13 villas, each with its own pool or spa","1.5 km from Palombaggia beach","Exclusive use, about €38.5k","Sleeps 48"],
  cons:["Not contacted yet","Extra flight to Corsica","Minimum two nights"],
  dates:"Not asked yet",music:"Not asked yet",dep:"Not asked yet",next:"Send an enquiry",pdfs:[],mail:null},
-{n:"Domaine de la Font des Pères",w:"Bandol wine country, France",url:"https://app.bridebook.com/fr-en/wedding-venues/domaine-de-la-font-des-p-res-le-beausset-var-fr1g6rkKgj",t:"qynyyqqnn",s:45,
+{n:"Domaine de la Font des Pères",ll:[43.2, 5.8],ph:["https://image.bridebook.com/weddingsuppliers/venue/fr1g6rkKgj/LFDPDroneResto060120242-min.jpg/dpr=2,fit=cover,g=face,w=600,h=375,quality=80", "https://image.bridebook.com/weddingsuppliers/venue/fr1g6rkKgj/73KL5I-Rambardedesfiguiersavecvue.jpg/dpr=2,fit=cover,g=face,w=600,h=375,quality=80", "https://image.bridebook.com/weddingsuppliers/venue/fr1g6rkKgj/GrenacheNoirsalon2-min.jpg/dpr=2,fit=cover,g=face,w=600,h=375,quality=80"],w:"Bandol wine country, France",url:"https://app.bridebook.com/fr-en/wedding-venues/domaine-de-la-font-des-p-res-le-beausset-var-fr1g6rkKgj",t:"qynyyqqnn",s:45,
  c:[null,19800,null,null,null,null,13200],tot:null,pay:null,
  pros:["Exclusive use wine estate","Ceremony among terraced vines","Hire €1,500 to €12k","In house menus €29 to €110 a head","Beaches about 15 mins"],
  cons:["Not contacted yet","Caps at 70 guests","Not on the water"],
  dates:"Not asked yet",music:"Not asked yet",dep:"Not asked yet",next:"Send an enquiry",pdfs:[],mail:null},
-{n:"Masseria Spina Resort",w:"Monopoli, Puglia, Italy",url:"https://www.masseriaspinaresort.com",t:"qynyyyqnn",s:40,
+{n:"Masseria Spina Resort",ll:[40.93, 17.27],ph:[],w:"Monopoli, Puglia, Italy",url:"https://www.masseriaspinaresort.com",t:"qynyyyqnn",s:40,
  c:[null,28875,null,null,null,null,13200],tot:null,pay:null,
  pros:["Olive grove ceremony","Sea views from the terrace","Music till 3am with exclusive use","Listed at €15 to 20k"],
  cons:["Not contacted yet","Sleeps 20 to 40"],
  dates:"Not asked yet",music:"Till 3am with exclusive use",dep:"Not asked yet",next:"Send an enquiry",pdfs:[],mail:null},
-{n:"Braccialieri",w:"Noto, Sicily, Italy",url:"https://www.braccialieri.com",t:"qqnyqqqnn",s:28,
+{n:"Braccialieri",ll:[36.88, 15.07],ph:["https://braccialieri.com/wp-content/uploads/2025/02/baglio-braccialieri-luxury-resort-noto.jpg", "https://braccialieri.com/wp-content/uploads/2024/01/amare-pool-suite-braccialieri-luxury-resort-noto.jpg", "https://braccialieri.com/wp-content/uploads/2024/12/braccialieri-luxury-resort-e-eco-ville-noto.jpg"],w:"Noto, Sicily, Italy",url:"https://www.braccialieri.com",t:"qqnyqqqnn",s:28,
  c:[52635,null,null,null,null,null,13200],tot:null,pay:null,
  pros:["Eco estate with suites and villas","Big pool","In house kitchen for up to 100","3 nights exclusive €29k plus VAT","Near the Vendicari beaches"],
  cons:["Not contacted yet","Sleeps about 28 to 41"],
  dates:"Not asked yet",music:"Not asked yet",dep:"Not asked yet",next:"Send an enquiry",pdfs:[],mail:null},
-{n:"Château La Tour Vaucros",w:"Provence, France",url:"https://www.frenchweddingstyle.com/wedding-venues/chateau-la-tour-vaucros/",t:"ynyqqqnnn",s:60,
+{n:"Château La Tour Vaucros",ll:[43.9, 4.85],ph:["https://frenchweddingstyle.com/cdn-cgi/image/quality=80,format=auto,fit=cover,width=1200,height=750/https://cdn.frenchweddingstyle.com/2026/01/Tour-Vaucros-S.Rached-aerial-shot-chateau-venue-pool-trees.jpg", "https://frenchweddingstyle.com/cdn-cgi/image/quality=80,format=auto,fit=cover,width=1200/https://cdn.frenchweddingstyle.com/2024/07/chateau-la-tour-vaucros-french-wedding-style-7.jpg"],w:"Provence, France",url:"https://www.frenchweddingstyle.com/wedding-venues/chateau-la-tour-vaucros/",t:"ynyqqqnnn",s:60,
  c:[62865,null,null,null,null,null,13200],tot:null,pay:null,
  pros:["Whole estate with rooms for everyone","Cécilia's pick as a cheaper option","Free in the first two weeks of October"],
  cons:["Inland, about 1 hr from Marseille airport","The €25.4k price is for 2 nights, not 3"],
@@ -215,10 +230,12 @@ function card(v, i){
   const rows = COSTS.map((l,k) => `<tr><td>${l}</td><td>${v.c[k]==null?"Waiting":v.c[k]===0?"Included":fmt(v.c[k])}</td></tr>`).join("");
   const total = v.tot==null ? `<span class="wait">Waiting</span>` : fmt(v.tot);
   const pay = v.pay==null ? `<span class="wait">Waiting</span>` : v.pay<0 ? `<span class="spare">${fmt(v.pay)} spare</span>` : fmt(v.pay);
-  const links = [`<a href="${esc(v.url)}" target="_blank" rel="noopener">Website</a>`]
+  const links = [`<a href="${esc(v.url)}" target="_blank" rel="noopener">Website</a>`, `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.n+" "+v.w)}" target="_blank" rel="noopener">Map</a>`]
     .concat(v.pdfs.map(p => `<a class="pdf" href="${PDF+p[1]}" target="_blank" rel="noopener">${esc(p[0])} (PDF)</a>`))
     .concat(v.mail ? [`<a href="${GM(v.mail)}" target="_blank" rel="noopener">Their email</a>`] : []).join("");
-  return `<article class="card">
+  const gal = v.ph.length ? `<div class="galw"><div class="gal">${v.ph.map((u,k)=>`<img src="${esc(u)}" alt="${esc(v.n)} photo ${k+1}" loading="lazy" onerror="this.remove()">`).join("")}</div>${v.ph.length>1?`<span class="cnt">${v.ph.length} photos, swipe</span>`:""}</div>` : `<div class="nophoto">No photos yet</div>`;
+
+  return `<article class="card" id="v${i+1}">${gal}
   <div class="head"><span class="rank">${i+1}</span><div><h2>${esc(v.n)}</h2><div class="where">${esc(v.w)}</div></div>
    <div class="score"><b>${score(v)}/9</b>ticks</div></div>
   <div class="money"><div><small>Total bill</small><strong>${total}</strong></div><div><small>You two pay</small><strong>${pay}</strong></div><div><small>Sleeps</small><strong>${v.s}</strong></div></div>
@@ -233,8 +250,27 @@ function card(v, i){
   <div class="links">${links}</div>
  </article>`;
 }
+let map, layer;
+function drawMap(list){
+  if(!window.L) return;
+  if(!map){
+    map = L.map("map",{scrollWheelZoom:false});
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"&copy; OpenStreetMap"}).addTo(map);
+    layer = L.layerGroup().addTo(map);
+    map.fitBounds(V.map(v=>v.ll),{padding:[24,24]});
+  }
+  layer.clearLayers();
+  list.forEach((v,i)=>{
+    const pay = v.pay==null ? "Waiting on prices" : v.pay<0 ? fmt(v.pay)+" spare" : "You pay "+fmt(v.pay);
+    L.marker(v.ll,{icon:L.divIcon({className:"",html:`<div class="pinn">${i+1}</div>`,iconSize:[28,28],iconAnchor:[14,14]}),zIndexOffset:-i})
+     .bindPopup(`<b>${esc(v.n)}</b><br>${esc(v.w)}<br>${pay}<br><a href="#v${i+1}" onclick="jump(${i+1});return false">See the details</a>`).addTo(layer);
+  });
+}
+function jump(k){const c=document.getElementById("v"+k); if(!c) return; map&&map.closePopup(); c.scrollIntoView({behavior:"smooth"}); c.classList.add("flash"); setTimeout(()=>c.classList.remove("flash"),1600);}
 function render(){
-  document.getElementById("grid").innerHTML = [...V].sort(SORTS[cur][1]).map(card).join("");
+  const list = [...V].sort(SORTS[cur][1]);
+  document.getElementById("grid").innerHTML = list.map(card).join("");
+  drawMap(list);
   document.querySelectorAll("#sorts .chip").forEach((b,k) => b.setAttribute("aria-pressed", k===cur));
 }
 document.getElementById("sorts").innerHTML = SORTS.map((s,k) => `<button class="chip" data-k="${k}">${s[0]}</button>`).join("");
