@@ -30,6 +30,8 @@ h1{font-size:clamp(30px,5vw,46px)}
 .bar .wrap{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;align-items:center}
 .chip{flex:none;font:600 14px Inter,sans-serif;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+#countries .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip small{font-weight:500;opacity:.7;margin-left:4px}
 .chip:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 main{padding:20px max(5vw,16px) 60px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:18px}
@@ -98,7 +100,7 @@ dd{margin:0}
 <p class="lede" id="updated"></p>
 <div id="map" role="region" aria-label="Map of the venues"></div>
 </div></header>
-<nav class="bar" aria-label="Sort venues"><div class="wrap" id="sorts"></div></nav>
+<nav class="bar" aria-label="Filter and sort venues"><div class="wrap" id="countries"></div><div class="wrap" id="sorts" style="margin-top:8px"></div></nav>
 <main><div class="wrap">
 <div class="grid" id="grid"></div>
 <p class="note">"You two pay" is the total bill minus what guests chip in (A$1,500 each for guests staying on site, A$750 each for guests staying nearby). Green means money left over. "Waiting" means a venue hasn't given us all its prices yet.</p>
@@ -218,7 +220,9 @@ const SORTS = [
  ["Sleeps the most", (a,b) => b.s-a.s],
  ["Has PDFs", (a,b) => b.pdfs.length-a.pdfs.length || score(b)-score(a)]
 ];
-let cur = 0;
+let cur = 0, ctry = "All";
+const country = v => /Italy/.test(v.w) ? "Italy" : "France";
+const COUNTRIES = ["All","Italy","France"];
 function card(v, i){
   const ticks = TICKS.map((l,k) => {const c=v.t[k]; return `<span class="t ${c}">${c==="y"?"✓":c==="n"?"✗":"?"} ${l}</span>`}).join("");
   const rows = COSTS.map((l,k) => `<tr><td>${l}</td><td>${v.c[k]==null?"Waiting":v.c[k]===0?"Included":fmt(v.c[k])}</td></tr>`).join("");
@@ -262,13 +266,16 @@ function drawMap(list){
 }
 function jump(k){const c=document.getElementById("v"+k); if(!c) return; map&&map.closePopup(); c.scrollIntoView({behavior:"smooth"}); c.classList.add("flash"); setTimeout(()=>c.classList.remove("flash"),1600);}
 function render(){
-  const list = [...V].sort(SORTS[cur][1]);
+  const list = V.filter(v => ctry==="All" || country(v)===ctry).sort(SORTS[cur][1]);
   document.getElementById("grid").innerHTML = list.map(card).join("");
   drawMap(list);
   document.querySelectorAll("#sorts .chip").forEach((b,k) => b.setAttribute("aria-pressed", k===cur));
+  document.querySelectorAll("#countries .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.c===ctry));
 }
 document.getElementById("sorts").innerHTML = SORTS.map((s,k) => `<button class="chip" data-k="${k}">${s[0]}</button>`).join("");
 document.getElementById("sorts").addEventListener("click", e => {const b=e.target.closest(".chip"); if(b){cur=+b.dataset.k; render();}});
+document.getElementById("countries").innerHTML = COUNTRIES.map(c => `<button class="chip" data-c="${c}">${c==="All"?"All countries":c}<small>${c==="All"?V.length:V.filter(v=>country(v)===c).length}</small></button>`).join("");
+document.getElementById("countries").addEventListener("click", e => {const b=e.target.closest(".chip"); if(b){ctry=b.dataset.c; render(); if(map&&window.L){const l=V.filter(v=>ctry==="All"||country(v)===ctry); map.fitBounds(l.map(v=>v.ll),{padding:[24,24]});}}});
 document.getElementById("updated").textContent = "Last updated " + UPDATED + ".";
 render();
 </script>
