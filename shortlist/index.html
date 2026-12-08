@@ -90,6 +90,12 @@ dd{margin:0}
 .leaflet-popup-content b{font:600 16px Fraunces,serif}
 .leaflet-popup-content a{color:#1f63b5;font-weight:600}
 .card{scroll-margin-top:70px}.card.flash{box-shadow:0 0 0 3px var(--sun)}
+.grp{grid-column:1/-1;margin:18px 0 -4px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.grp h2{font-size:26px}.grp span{color:var(--soft);font-size:14px}
+.grp.over h2{color:var(--no)}.grp.ok h2{color:var(--yes)}
+.card.over{opacity:.82}.card.over .rank{background:var(--no)}
+.badge{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--nobg);color:var(--no)}
+.badge.ok{background:var(--yesbg);color:var(--yes)}
 </style>
 </head>
 <body>
@@ -236,9 +242,13 @@ const SORTS = [
  ["Has PDFs", (a,b) => b.pdfs.length-a.pdfs.length || score(b)-score(a)]
 ];
 let cur = 0, ctry = "All";
+const BUDGET = 50000;
+const contrib = v => { const on = Math.min(60, +v.s || 60); return on*1500 + (60-on)*750; };
+const known = v => v.c.reduce((a,x) => a + (x||0), 0) - contrib(v);
+const band = v => v.pay != null ? (v.pay > BUDGET ? "over" : "ok") : (known(v) > BUDGET ? "over" : "wait");
 const country = v => /Italy/.test(v.w) ? "Italy" : "France";
 const COUNTRIES = ["All","Italy","France"];
-function card(v, i){
+function card(v, i, k){
   const ticks = TICKS.map((l,k) => {const c=v.t[k]; return `<span class="t ${c}">${c==="y"?"✓":c==="n"?"✗":"?"} ${l}</span>`}).join("");
   const rows = COSTS.map((l,k) => `<tr><td>${l}</td><td>${v.c[k]==null?"Waiting":v.c[k]===0?"Included":fmt(v.c[k])}</td></tr>`).join("");
   const total = v.tot==null ? `<span class="wait">Waiting</span>` : fmt(v.tot);
@@ -248,8 +258,9 @@ function card(v, i){
     .concat(v.mail ? [`<a href="${GM(v.mail)}" target="_blank" rel="noopener">Open their last email</a>`] : []).join("");
   const gal = v.ph.length ? `<div class="galw"><div class="gal">${v.ph.map((u,k)=>`<img src="${esc(u)}" alt="${esc(v.n)} photo ${k+1}" loading="lazy" onerror="this.remove()">`).join("")}</div>${v.ph.length>1?`<span class="cnt">${v.ph.length} photos, swipe</span>`:""}</div>` : `<div class="nophoto">No photos yet</div>`;
 
-  return `<article class="card" id="v${i+1}">${gal}
-  <div class="head"><span class="rank">${i+1}</span><div><h2>${esc(v.n)}</h2><div class="where">${esc(v.w)}</div></div>
+  const badge = k==="over" ? `<span class="badge">${v.pay!=null?"Over budget":"Already over A$50k on known prices"}</span>` : k==="ok" ? `<span class="badge ok">In budget</span>` : "";
+  return `<article class="card${k==="over"?" over":""}" id="v${i+1}">${gal}
+  <div class="head"><span class="rank">${i+1}</span><div><h2>${esc(v.n)}</h2><div class="where">${esc(v.w)}</div>${badge}</div>
    <div class="score"><b>${score(v)}/9</b>ticks</div></div>
   <div class="money"><div><small>Total bill</small><strong>${total}</strong></div><div><small>You two pay</small><strong>${pay}</strong></div><div><small>Sleeps</small><strong>${v.s}</strong></div></div>
   <div class="ticks">${ticks}</div>
@@ -282,11 +293,19 @@ function drawMap(list){
 function jump(k){const c=document.getElementById("v"+k); if(!c) return; map&&map.closePopup(); c.scrollIntoView({behavior:"smooth"}); c.classList.add("flash"); setTimeout(()=>c.classList.remove("flash"),1600);}
 function render(){
   const list = V.filter(v => ctry==="All" || country(v)===ctry).sort(SORTS[cur][1]);
-  document.getElementById("grid").innerHTML = list.map(card).join("");
-  drawMap(list);
+  const G = [["ok","In budget","You two pay under A$50k"],["wait","Waiting on prices","Not enough prices yet to tell"],["over","Over A$50k","Too expensive for us"]];
+  const ordered = []; let html = "";
+  G.forEach(([k,t,sub]) => {
+    const g = list.filter(v => band(v)===k); if(!g.length) return;
+    html += `<div class="grp ${k}"><h2>${t}</h2><span>${g.length} venue${g.length>1?"s":""} · ${sub}</span></div>`;
+    g.forEach(v => { html += card(v, ordered.length, k); ordered.push(v); });
+  });
+  document.getElementById("grid").innerHTML = html;
+  drawMap(ordered);
   document.querySelectorAll("#sorts .chip").forEach((b,k) => b.setAttribute("aria-pressed", k===cur));
   document.querySelectorAll("#countries .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.c===ctry));
 }
+
 document.getElementById("sorts").innerHTML = SORTS.map((s,k) => `<button class="chip" data-k="${k}">${s[0]}</button>`).join("");
 document.getElementById("sorts").addEventListener("click", e => {const b=e.target.closest(".chip"); if(b){cur=+b.dataset.k; render();}});
 document.getElementById("countries").innerHTML = COUNTRIES.map(c => `<button class="chip" data-c="${c}">${c==="All"?"All countries":c}<small>${c==="All"?V.length:V.filter(v=>country(v)===c).length}</small></button>`).join("");
