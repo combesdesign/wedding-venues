@@ -97,6 +97,42 @@ dd{margin:0}
 .card.over{opacity:.82}.card.over .rank{background:var(--no)}
 .badge{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--nobg);color:var(--no)}
 .badge.ok{background:var(--yesbg);color:var(--yes)}
+.how{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;max-width:560px}
+.how h3{font-size:19px;margin-bottom:8px}
+.how ol{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:15px}
+.how li{display:flex;gap:10px;align-items:flex-start}
+.how li b.n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--sea);color:#fff;font-size:13px;display:grid;place-items:center;margin-top:1px}
+.how .lim{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-weight:700}
+.mbox{margin:0 16px 4px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.verdict{padding:10px 14px;font-weight:700;font-size:15px}
+.verdict.ok{background:var(--yesbg);color:var(--yes)}.verdict.over{background:var(--nobg);color:var(--no)}.verdict.wait{background:var(--maybebg);color:var(--maybe)}
+.big{padding:12px 14px 6px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.big small{font-size:14px;font-weight:600;color:var(--soft)}
+.big strong{font:700 30px/1 Inter,sans-serif;font-variant-numeric:tabular-nums}
+.big strong.ok{color:var(--yes)}.big strong.over{color:var(--no)}.big strong.wait{font-size:18px;color:var(--soft)}
+.bud{padding:0 14px 12px}
+.track{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.fill{height:100%;border-radius:99px;background:var(--yes)}.fill.over{background:var(--no)}
+.bud small{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);margin-top:4px}
+.sum{border-top:1px solid var(--line);padding:8px 14px 10px;font-size:14.5px;display:grid;gap:4px}
+.sum div{display:flex;justify-content:space-between;gap:10px}
+.sum div span:last-child{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.sum .sub{font-size:12px;color:var(--soft);margin-top:-3px}
+.sum .eq{border-top:2px solid var(--ink);margin-top:4px;padding-top:6px;font-weight:700}
+.sum .miss{font-size:13px;color:var(--soft)}
+.sleep{font-size:13px;color:var(--soft);margin-top:2px}
+#glance{margin-bottom:8px}
+#glance h2{font-size:24px;margin-bottom:4px}
+#glance p{margin:0 0 10px;color:var(--soft);font-size:14px}
+.gl{display:grid;gap:6px;max-width:640px}
+.gl a{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none}
+.gl .r{width:26px;height:26px;border-radius:50%;background:var(--sea);color:#fff;font:700 12px Inter,sans-serif;display:grid;place-items:center}
+.gl .nm{font-weight:600;font-size:15px;line-height:1.25}
+.gl .nm small{display:block;font-weight:500;font-size:12.5px}
+.gl .amt{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;font-size:16px}
+.gl .amt small{display:block;font-size:11px;font-weight:600;color:var(--soft)}
+.gl .ok .nm small{color:var(--yes)}.gl .over .nm small{color:var(--no)}.gl .over .r{background:var(--no)}
+.gl .more{font-size:14px;color:var(--soft);padding:4px 2px}
 </style>
 </head>
 <body>
@@ -105,12 +141,18 @@ dd{margin:0}
 <h1>Our wedding venue shortlist</h1>
 <p class="lede">Early October 2027, 60 guests, 3 nights. Every venue we've been talking to: what it costs, the good bits, the catch, and the PDFs they sent. Prices in A$ at about A$1.65 to the euro.</p>
 <p class="lede" id="updated"></p>
+<div class="how"><h3>How the money works</h3><ol>
+<li><b class="n">1</b><span>The venue gives us a <b>bill</b> for the whole weekend.</span></li>
+<li><b class="n">2</b><span><b>Guests chip in</b>: A$1,500 each if they sleep at the venue, A$750 each if they stay nearby.</span></li>
+<li><b class="n">3</b><span>Whatever is left is what <b>we pay</b>.</span></li></ol>
+<div class="lim">Our limit: A$50,000. Green = under it, red = over it, grey = still waiting on prices.</div></div>
 <div id="map" role="region" aria-label="Map of the venues"></div>
 </div></header>
 <nav class="bar" aria-label="Filter and sort venues"><div class="srch"><input id="q" type="search" placeholder="Search venues, places, anything…" autocomplete="off" aria-label="Search venues"></div><div class="wrap" id="countries"></div><div class="wrap" id="sorts" style="margin-top:8px"></div></nav>
 <main><div class="wrap">
+<section id="glance"></section>
 <div class="grid" id="grid"></div>
-<p class="note">"You two pay" is the total bill minus what guests chip in (A$1,500 each for guests staying on site, A$750 each for guests staying nearby). Green means money left over. "Waiting" means a venue hasn't given us all its prices yet.</p>
+<p class="note">All prices are in Aussie dollars at about A$1.65 to the euro. Some numbers are my estimates from their price lists until a venue sends a proper quote.</p>
 </div></main>
 <script>
 const UPDATED = "9 December 2026";
@@ -246,8 +288,32 @@ const COUNTRIES = ["All","Italy","France"];
 function card(v, i, k){
   const ticks = TICKS.map((l,k) => {const c=v.t[k]; return `<span class="t ${c}">${c==="y"?"✓":c==="n"?"✗":"?"} ${l}</span>`}).join("");
   const rows = COSTS.map((l,k) => `<tr><td>${l}</td><td>${v.c[k]==null?"Waiting":v.c[k]===0?"Included":fmt(v.c[k])}</td></tr>`).join("");
-  const total = v.tot==null ? `<span class="wait">Waiting</span>` : fmt(v.tot);
-  const pay = v.pay==null ? `<span class="wait">Waiting</span>` : v.pay<0 ? `<span class="spare">${fmt(v.pay)} spare</span>` : fmt(v.pay);
+  const on = Math.min(60, +v.s || 60), near = 60 - on, gc = contrib(v);
+  const missing = COSTS.filter((l,k) => v.c[k]==null);
+  const sofar = v.c.reduce((a,x) => a + (x||0), 0);
+  let verdict, bigTxt, bigCls, eq;
+  if(v.pay != null){
+    const pay = Math.max(0, v.pay);
+    if(v.pay > BUDGET){ verdict = `<div class="verdict over">❌ Over our limit by ${fmt(v.pay-BUDGET)}</div>`; bigCls="over"; }
+    else if(v.pay < 0){ verdict = `<div class="verdict ok">✅ Guests' share covers the whole bill, ${fmt(v.pay)} spare</div>`; bigCls="ok"; }
+    else { verdict = `<div class="verdict ok">✅ Under our limit by ${fmt(BUDGET-v.pay)}</div>`; bigCls="ok"; }
+    bigTxt = fmt(pay);
+    eq = `<div class="eq"><span>We pay</span><span>${fmt(pay)}</span></div>` + (v.pay<0?`<div class="sub">(guests' share is ${fmt(v.pay)} more than the bill)</div>`:"");
+  } else {
+    const over = sofar - gc > BUDGET;
+    verdict = over ? `<div class="verdict over">❌ Already over our limit, even before all prices are in</div>` : `<div class="verdict wait">⏳ Waiting on prices, can't tell yet</div>`;
+    bigTxt = over ? "Over A$50k" : "Not sure yet"; bigCls = over ? "over" : "wait";
+    eq = `<div class="miss">Still waiting on: ${missing.map(m=>m.toLowerCase()).join(", ")}</div>`;
+  }
+  const bar = v.pay != null ? `<div class="bud"><div class="track"><div class="fill${v.pay>BUDGET?" over":""}" style="width:${Math.min(100,Math.max(0,v.pay)/BUDGET*100)}%"></div></div><small><span>A$0</span><span>A$50k limit</span></small></div>` : "";
+  const money = `<div class="mbox">${verdict}
+   <div class="big"><small>We pay</small><strong class="${bigCls}">${bigTxt}</strong></div>${bar}
+   <div class="sum">
+    <div><span>Venue bill${v.pay==null?" (prices in so far)":""}</span><span>${fmt(v.pay!=null?v.tot:sofar)}</span></div>
+    <div><span>Guests chip in</span><span>− ${fmt(gc)}</span></div>
+    <div class="sub">${on} sleeping there × A$1,500${near?` + ${near} nearby × A$750`:""}</div>
+    ${eq}
+   </div></div>`;
   const links = [`<a href="${esc(v.url)}" target="_blank" rel="noopener">Website</a>`, `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.n+" "+v.w)}" target="_blank" rel="noopener">Map</a>`]
     .concat(v.pdfs.map(p => `<a class="pdf" href="${PDF+p[1]}" target="_blank" rel="noopener">${esc(p[0])} (PDF)</a>`))
     .concat(v.mail ? [`<a href="${GM(v.mail)}" target="_blank" rel="noopener">Open their last email</a>`] : []).join("");
@@ -255,14 +321,14 @@ function card(v, i, k){
 
   const badge = k==="over" ? `<span class="badge">${v.pay!=null?"Over budget":"Already over A$50k on known prices"}</span>` : k==="ok" ? `<span class="badge ok">In budget</span>` : "";
   return `<article class="card${k==="over"?" over":""}" id="v${i+1}">${gal}
-  <div class="head"><span class="rank">${i+1}</span><div><h2>${esc(v.n)}</h2><div class="where">${esc(v.w)}</div>${badge}</div>
+  <div class="head"><span class="rank">${i+1}</span><div><h2>${esc(v.n)}</h2><div class="where">${esc(v.w)}</div><div class="sleep">Sleeps ${esc(v.s)} at the venue</div></div>
    <div class="score"><b>${score(v)}/9</b>ticks</div></div>
-  <div class="money"><div><small>Total bill</small><strong>${total}</strong></div><div><small>You two pay</small><strong>${pay}</strong></div><div><small>Sleeps</small><strong>${v.s}</strong></div></div>
+  ${money}
   <div class="ticks">${ticks}</div>
   <div class="body">
    <div class="pn"><div class="pros"><h3>The good</h3><ul>${v.pros.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>
    <div class="cons"><h3>The catch</h3><ul>${v.cons.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div></div>
-   <details><summary>Cost breakdown</summary><table>${rows}<tr class="tot"><td>Total bill</td><td>${v.tot==null?"Waiting":fmt(v.tot)}</td></tr></table></details>
+   <details><summary>What the bill is made of</summary><table>${rows}<tr class="tot"><td>Venue bill</td><td>${v.tot==null?"Waiting":fmt(v.tot)}</td></tr></table></details>
    <details><summary>Dates, music and deposit</summary><dl><dt>Free dates</dt><dd>${esc(v.dates)}</dd><dt>Music finishes</dt><dd>${esc(v.music)}</dd><dt>Deposit and payments</dt><dd>${esc(v.dep)}</dd></dl></details>
   </div>
   <div class="next"><b>Next step</b>${esc(v.next)}</div>
@@ -289,7 +355,7 @@ function drawMap(list){
 function jump(k){const c=document.getElementById("v"+k); if(!c) return; map&&map.closePopup(); c.scrollIntoView({behavior:"smooth"}); c.classList.add("flash"); setTimeout(()=>c.classList.remove("flash"),1600);}
 function render(){
   const list = V.filter(v => ctry==="All" || country(v)===ctry).sort(SORTS[cur][1]);
-  const G = [["ok","In budget","You two pay under A$50k"],["wait","Waiting on prices","Not enough prices yet to tell"],["over","Over A$50k","Too expensive for us"]];
+  const G = [["ok","In budget","We pay under A$50k"],["wait","Waiting on prices","Not enough prices yet to tell"],["over","Over A$50k","Too expensive for us"]];
   const ordered = []; let html = "";
   G.forEach(([k,t,sub]) => {
     const g = list.filter(v => band(v)===k); if(!g.length) return;
@@ -298,6 +364,12 @@ function render(){
     html += `<div class="grp ${k}"><h2>${t}</h2><span>${shown.length} venue${shown.length>1?"s":""} · ${sub}</span></div>`;
     shown.forEach(([v,i]) => { html += card(v, i, k); });
   });
+  const priced = ordered.map((v,i)=>[v,i]).filter(([v])=>match(v) && (v.pay!=null || band(v)==="over")).sort((a,b)=>(a[0].pay??known(a[0]))-(b[0].pay??known(b[0])));
+  const waiting = ordered.filter(v => match(v) && v.pay==null && band(v)!=="over").length;
+  document.getElementById("glance").innerHTML = priced.length ? `<h2>Quick look: what we'd pay</h2><p>Cheapest for us at the top. Tap one to see it.</p><div class="gl">${priced.map(([v,i])=>{
+    const k = band(v), amt = v.pay!=null ? fmt(Math.max(0,v.pay)) : "Over A$50k";
+    const word = k==="over" ? (v.pay!=null ? "Over by "+fmt(v.pay-BUDGET) : "Over, even before all prices are in") : v.pay<0 ? "Guests cover it, "+fmt(v.pay)+" spare" : "Under by "+fmt(BUDGET-v.pay);
+    return `<a class="${k}" href="#v${i+1}" onclick="jump(${i+1});return false"><span class="r">${i+1}</span><span class="nm">${esc(v.n)}<small>${k==="over"?"❌":"✅"} ${word}</small></span><span class="amt">${amt}<small>we pay</small></span></a>`;}).join("")}${waiting?`<div class="more">⏳ Plus ${waiting} venue${waiting>1?"s":""} still waiting on prices, further down.</div>`:""}</div>` : "";
   document.getElementById("grid").innerHTML = html || `<p class="nomatch">Nothing matches "${esc(q)}"</p>`;
   drawMap(ordered);
   document.querySelectorAll("#sorts .chip").forEach((b,k) => b.setAttribute("aria-pressed", k===cur));
