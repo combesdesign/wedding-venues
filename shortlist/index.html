@@ -27,6 +27,7 @@ h1{font-size:clamp(30px,5vw,46px)}
 .lede{color:var(--soft);margin:10px 0 0;max-width:62ch}
 .back{display:inline-block;margin-bottom:12px;color:var(--sea);font-weight:600;text-decoration:none;font-size:14px}
 .bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.srch{margin-bottom:8px}.srch input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:inherit}.nomatch{text-align:center;padding:32px 16px;opacity:.7}
 .bar .wrap{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;align-items:center}
 .chip{flex:none;font:600 14px Inter,sans-serif;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
@@ -106,13 +107,13 @@ dd{margin:0}
 <p class="lede" id="updated"></p>
 <div id="map" role="region" aria-label="Map of the venues"></div>
 </div></header>
-<nav class="bar" aria-label="Filter and sort venues"><div class="wrap" id="countries"></div><div class="wrap" id="sorts" style="margin-top:8px"></div></nav>
+<nav class="bar" aria-label="Filter and sort venues"><div class="srch"><input id="q" type="search" placeholder="Search venues, places, anything…" autocomplete="off" aria-label="Search venues"></div><div class="wrap" id="countries"></div><div class="wrap" id="sorts" style="margin-top:8px"></div></nav>
 <main><div class="wrap">
 <div class="grid" id="grid"></div>
 <p class="note">"You two pay" is the total bill minus what guests chip in (A$1,500 each for guests staying on site, A$750 each for guests staying nearby). Green means money left over. "Waiting" means a venue hasn't given us all its prices yet.</p>
 </div></main>
 <script>
-const UPDATED = "8 December 2026";
+const UPDATED = "9 December 2026";
 const TICKS = ["Free 8 to 11 Oct","Beach within 15 mins","Everyone sleeps on site","Pool","Ceremony on site","Party past 1am","Planner included","Real prices in","Dates on hold"];
 const COSTS = ["Rooms (3 nights)","Venue fee","Welcome dinner","Wedding day food","Day after food","Drinks","Planner"];
 const PDF = "pdfs/";
@@ -124,7 +125,7 @@ const V = [
  pros:["Sea views and a chapel","Live Apulian food stations","Wedding menu €255 pp includes wine","Music till 2am","Sister property as a wet weather backup","Holding 8 to 10 Oct for you"],
  cons:["Sleeps 50, so 10 stay nearby","Rooms are €16k a night","Pool is off limits during evening events","Music, flowers, SIAE and transfers extra"],
  dates:"8 to 10 Oct, held a few more days past 7 Dec",music:"2am. Extra bar hour €900",dep:"€5k non refundable on signing, then 30% of rooms within 60 days, 30% of rooms 60 days out, 80% of the event 15 days out",
- next:"Franco's holding 8 to 10 Oct a few more days",pdfs:[["Proposal","auraterrae-proposal.pdf"]],mail:"thread-f:1883119277434878537|msg-f:1883378203226863455"},
+ next:"Sarah's on a WhatsApp call with Franco tonight (9 Dec). He's holding 8 to 10 Oct a few more days",pdfs:[["Proposal","auraterrae-proposal.pdf"]],mail:"thread-f:1883342153473005294|msg-f:1884087745653967532"},
 {n:"Château du Doux",ll:[44.99, 1.858],ph:["photos/doux-1.jpg", "photos/doux-2.jpg", "photos/doux-3.jpg"],w:"Dordogne valley, France",url:"https://www.chateaududoux.com/",t:"ynyyyyyyn",s:70,
  c:[21879,25575,0,9405,11880,0,0],tot:68739,pay:-21261,
  pros:["All inclusive: planning and on the day coordination","€3.5k weekend open bar included","Pizza night, breakfasts, brunch and BBQ for €120 pp","10% off rooms and venue if booked in December","Free trial stay for you two"],
@@ -185,21 +186,13 @@ const V = [
  cons:["Inland","Max 60 guests, sleeps 42","Brand new, first wedding May 2027","Extra guests and day 3 food cost extra"],
  dates:"Fri 8 to Mon 11 Oct free",music:"Not said yet",dep:"Not said",
  next:"Joanna asked for your rough budget",pdfs:[["Presentation","podere-presentation.pdf"]],mail:"thread-f:1883381178073690118|msg-f:1883468719261805367"},
-{n:"Masseria Grieco",ll:[40.735, 17.56],ph:[],w:"Ostuni, Puglia, Italy",url:"https://www.masseriagrieco.com/",t:"qyyyyqqnn",s:60,
- c:[45375,null,null,null,null,null,13200],tot:null,pay:null,
- pros:["Sleeps all 60 in 25 rooms","Infinity pool","Trulli and fairy lights","5 km from the sea","Listed at €25 to 30k"],
- cons:["Not sure if the price includes rooms"],
- dates:"Not asked yet",music:"Not asked yet",dep:"Not asked yet",next:"Enquiry sent 8 Dec, waiting to hear",pdfs:[],mail:"thread-f:1884007382109881080|msg-f:1884007382109881080"},
+{n:"Masseria Grieco",ll:[40.735, 17.56],ph:[],w:"Ostuni, Puglia, Italy",url:"https://www.masseriagrieco.com/",t:"qyyyynnnn",s:60,c:[45375,null,null,null,null,null,13200],tot:null,pay:null,pros:["Exclusive use of all 25 rooms, 50 to 65 people", "Infinity pool", "Pizza parties, BBQs and an orecchiette class", "Wet weather tent included", "5 km from the sea", "Listed at €25 to 30k"],cons:["Midnight curfew on the wedding night, can't be extended", "Must hire an outside planner", "Two extra events required for 3 nights (€2.5k fee if held elsewhere)", "All double beds, no twins", "Price list still to come"],dates:"Not confirmed yet. Weddings Apr to Oct (not Jul or Aug)",music:"Midnight on the wedding night, 11pm other nights",dep:"Not said yet",next:"Patrizia will send the price list. Ask for it and 8 to 10 Oct",pdfs:[],mail:"thread-f:1884007382109881080|msg-f:1884088347156125428"},
 {n:"Les Oliviers de Palombaggia",ll:[41.565, 9.33],ph:["https://frenchweddingstyle.com/cdn-cgi/image/quality=80,format=auto,fit=cover,width=1200,height=750/https://cdn.frenchweddingstyle.com/2025/10/oliviers-de-palombaggia-corsica-wedding-venue.jpg", "https://frenchweddingstyle.com/cdn-cgi/image/quality=80,format=auto,fit=cover,width=1200/https://cdn.frenchweddingstyle.com/venues/les-oliviers-de-palombaggia/les-oliviers-de-palombaggia-wedding-venue-france-1.jpg", "https://frenchweddingstyle.com/cdn-cgi/image/quality=80,format=auto,fit=cover,width=1200/https://cdn.frenchweddingstyle.com/venues/les-oliviers-de-palombaggia/les-oliviers-de-palombaggia-wedding-venue-france-3.jpg"],w:"Porto-Vecchio, Corsica",url:"https://www.frenchweddingstyle.com/wedding-venues/les-oliviers-de-palombaggia/",t:"qynyqqqnn",s:48,
  c:[63525,null,null,null,null,null,13200],tot:null,pay:null,
  pros:["13 villas, each with its own pool or spa","1.5 km from Palombaggia beach","Exclusive use, about €38.5k","Sleeps 48"],
  cons:["Extra flight to Corsica","Minimum two nights","No restaurant on site, so outside caterers","Their season ends 11 Oct, so it's right at the end"],
  dates:"Not asked yet",music:"Not asked yet",dep:"Not asked yet",next:"Enquiry sent 8 Dec, waiting to hear",pdfs:[],mail:"thread-f:1884007446961234979|msg-f:1884007446961234979"},
-{n:"Domaine de la Font des Pères",ll:[43.2, 5.8],ph:["https://image.bridebook.com/weddingsuppliers/venue/fr1g6rkKgj/LFDPDroneResto060120242-min.jpg/dpr=2,fit=cover,g=face,w=600,h=375,quality=80", "https://image.bridebook.com/weddingsuppliers/venue/fr1g6rkKgj/73KL5I-Rambardedesfiguiersavecvue.jpg/dpr=2,fit=cover,g=face,w=600,h=375,quality=80", "https://image.bridebook.com/weddingsuppliers/venue/fr1g6rkKgj/GrenacheNoirsalon2-min.jpg/dpr=2,fit=cover,g=face,w=600,h=375,quality=80"],w:"Bandol wine country, France",url:"https://app.bridebook.com/fr-en/wedding-venues/domaine-de-la-font-des-p-res-le-beausset-var-fr1g6rkKgj",t:"qynyyqqnn",s:45,
- c:[null,19800,null,null,null,null,13200],tot:null,pay:null,
- pros:["Exclusive use wine estate","Ceremony among terraced vines","Hire €1,500 to €12k","In house menus €29 to €110 a head","Beaches about 15 mins"],
- cons:["Caps at 70 guests","Not on the water"],
- dates:"Not asked yet",music:"Not asked yet",dep:"Not asked yet",next:"Enquiry sent 9 Dec, waiting to hear",pdfs:[],mail:"thread-f:1884036760745199176|msg-f:1884036760745199176"},
+{n:"Domaine de la Font des Pères",ll:[43.2, 5.8],ph:["https://image.bridebook.com/weddingsuppliers/venue/fr1g6rkKgj/LFDPDroneResto060120242-min.jpg/dpr=2,fit=cover,g=face,w=600,h=375,quality=80", "https://image.bridebook.com/weddingsuppliers/venue/fr1g6rkKgj/73KL5I-Rambardedesfiguiersavecvue.jpg/dpr=2,fit=cover,g=face,w=600,h=375,quality=80", "https://image.bridebook.com/weddingsuppliers/venue/fr1g6rkKgj/GrenacheNoirsalon2-min.jpg/dpr=2,fit=cover,g=face,w=600,h=375,quality=80"],w:"Bandol wine country, France",url:"https://app.bridebook.com/fr-en/wedding-venues/domaine-de-la-font-des-p-res-le-beausset-var-fr1g6rkKgj",t:"yyyyyyqyn",s:64,c:[26393,10725,4851,14355,10494,5940,13200],tot:85958,pay:-4042,pros:["4 villas, 25 rooms sleeping 64", "Signature dinner €110 pp with bubbles and a vodka shot", "Party in the Chai room till 3:30am, security included", "Terraces among the vines, spa, bocce and wine tastings", "8 to 10 Oct looks free", "Beaches about 15 mins"],cons:["Not fully private unless you hire every space (€12k)", "Pool and spa can't be booked privately", "Breakfast (€19 pp) and wine are extra", "Restaurant shut Sun and Mon nights except private events", "Prices are their \"from\" rates, drinks are my guess"],dates:"8 to 10 Oct looks free, nothing held yet",music:"Chai room party till 3:30am",dep:"30% on booking, 30% 30 days out, rest 7 days out. €3k card pre auth for private hire",next:"Price list in. Tell them which spaces, menus and villas we want for a proper quote",pdfs:[["Wedding brochure","font-des-peres-brochure.pdf"]],mail:"thread-f:1884036760745199176|msg-f:1884088927151273531"},
 {n:"Masseria Spina Resort",ll:[40.93, 17.27],ph:[],w:"Monopoli, Puglia, Italy",url:"https://www.masseriaspinaresort.com",t:"qynyyyqnn",s:40,
  c:[null,28875,null,null,null,null,13200],tot:null,pay:null,
  pros:["Olive grove ceremony","Sea views from the terrace","Music till 3am with exclusive use","Listed at €15 to 20k"],
@@ -227,7 +220,7 @@ const V = [
 {n:"Parco dei Sesi",ll:[36.8, 11.98],ph:["https://www.lalista.com/wp-content/uploads/2026/10/Parco_dei_sesi_Sicily_wedding_venue_maximanova-scaled.webp", "https://www.lalista.com/wp-content/uploads/2026/10/Parco_dei_sesi_Sicily_wedding_venue_fotomagiaG-M-1338_websize.webp", "https://www.lalista.com/wp-content/uploads/2026/10/Parco_dei_sesi_Sicily_wedding_venue_fotomagiaG-M-1278_websize-2.webp"],w:"Pantelleria, Sicily, Italy",url:"http://www.parcodeisesi.com",t:"qynyyqqnn",s:30,c:[null, null, null, null, null, null, 13200],tot:null,pay:null,pros:["Volcanic island, sea facing terraces", "Big pool that turns into the party space", "Long tables on a deck in the caper fields", "Price band €15k to €20k"],cons:["Extra flight to Pantelleria", "Sleeps 24 to 30"],dates:"Not asked yet",music:"Not asked yet",dep:"Not asked yet",next:"Enquiry sent 9 Dec, waiting to hear",pdfs:[],mail:"thread-f:1884036761845624181|msg-f:1884036761845624181"},
 {n:"Colonna Grand Hotel Capo Testa",ll:[41.235, 9.15],ph:["https://image.bridebook.com/weddingsuppliers/venue/itmgbvr5gx/itmgbvr5gx_photo9.jpeg/dpr=2,fit=cover,g=face,w=600,h=375,quality=80", "https://image.bridebook.com/weddingsuppliers/venue/itmgbvr5gx/itmgbvr5gx_photo2.jpeg/dpr=2,fit=cover,g=face,w=600,h=375,quality=80", "https://image.bridebook.com/weddingsuppliers/venue/itmgbvr5gx/itmgbvr5gx_photo0.jpeg/dpr=2,fit=cover,g=face,w=600,h=375,quality=80"],w:"Santa Teresa Gallura, Sardinia, Italy",url:"https://www.grandhotelcapotesta.it/",t:"qyqyyqqnn",s:"TBC",c:[null, null, null, null, null, null, 13200],tot:null,pay:null,pros:["5 star beach hotel above Rena Ponente beach", "Big pool area", "Up to 100 guests", "In house wedding coordinator"],cons:["Big hotel, no prices online", "Extra flight to Sardinia"],dates:"Not asked yet",music:"Not asked yet",dep:"Not asked yet",next:"Enquiry sent 9 Dec, waiting to hear",pdfs:[],mail:"thread-f:1884036762283589033|msg-f:1884036762283589033"},
 {n:"Hotel dei Pini",ll:[40.614, 8.27],ph:["https://image.bridebook.com/weddingsuppliers/venue/itQgv5mpX1/bb908fbd-a7e4-42f9-9da5-639a4c9a2543.jpg/dpr=2,fit=cover,g=face,w=600,h=375,quality=80", "https://image.bridebook.com/weddingsuppliers/venue/itQgv5mpX1/0efca116-6e78-4f75-b8d3-3ea560a43239.jpg/dpr=2,fit=cover,g=face,w=600,h=375,quality=80", "https://image.bridebook.com/weddingsuppliers/venue/itQgv5mpX1/461ea6b2-8674-4401-9a3a-a780f380bf10.jpg/dpr=2,fit=cover,g=face,w=600,h=375,quality=80"],w:"Fertilia, Sardinia, Italy",url:"https://www.hoteldeipini.it/",t:"qyyqyqqnn",s:200,c:[null, null, null, 14850, null, null, 13200],tot:null,pay:null,pros:["Private beach", "Packages €150 to €200 a head", "Near Alghero airport", "Exclusive use"],cons:["100 rooms is a lot to take over", "Pool not confirmed"],dates:"Not asked yet",music:"Not asked yet",dep:"Not asked yet",next:"Enquiry sent 9 Dec, waiting to hear",pdfs:[],mail:"thread-f:1884036763381706451|msg-f:1884036763381706451"},
-{n:"La Pescaia Resort",ll:[42.76, 11.11],ph:["https://www.lalista.com/wp-content/uploads/2026/10/La-pescaia_Tuscany_wedding_venue_Barbarossa_studioemw-7-scaled.webp", "https://www.lalista.com/wp-content/uploads/2026/10/La-pescaia_Tuscany_wedding_venue_Barbarossa_studioBarbarossa-Studio-emw-5-scaled.webp", "https://www.lalista.com/wp-content/uploads/2026/10/La-pescaia_Tuscany_wedding_venue_Barbarossa_studioBarbarossa-Studio-emw-4-scaled.webp"],w:"Maremma, Tuscany, Italy",url:"http://www.pescaiaresort.com",t:"qqnyyqqnn",s:50,c:[null, null, null, null, null, null, 13200],tot:null,pay:null,pros:["Exclusive use, sleeps 50", "Pool made from the estate's old ponds", "Price band €10k to €15k", "Own or in house catering"],cons:["Distance to the beach not stated (map pin is a guess)"],dates:"Not asked yet",music:"Not asked yet",dep:"Not asked yet",next:"Enquiry sent to Margherita 9 Dec, waiting to hear",pdfs:[],mail:"thread-f:1884036765574572036|msg-f:1884036765574572036"},
+{n:"La Pescaia Resort",ll:[42.76, 11.11],ph:["https://www.lalista.com/wp-content/uploads/2026/10/La-pescaia_Tuscany_wedding_venue_Barbarossa_studioemw-7-scaled.webp", "https://www.lalista.com/wp-content/uploads/2026/10/La-pescaia_Tuscany_wedding_venue_Barbarossa_studioBarbarossa-Studio-emw-5-scaled.webp", "https://www.lalista.com/wp-content/uploads/2026/10/La-pescaia_Tuscany_wedding_venue_Barbarossa_studioBarbarossa-Studio-emw-4-scaled.webp"],w:"Maremma, Tuscany, Italy",url:"http://www.pescaiaresort.com",t:"nqnyyqnnn",s:50,c:[null,0,12375,24750,12375,null,13200],tot:null,pay:null,pros:["Exclusive use of 22 rooms (44, plus 6 extra beds), breakfast in", "5 garden and 4 covered event spaces", "Private chapel for a blessing", "Own flower farm and lighting team", "Wedding dinner from €250 pp with wine", "Free midweek 27 to 30 Sep or 11 to 14 Oct"],cons:["8 to 10 Oct is booked", "Planner is a must (theirs or ours)", "€15k minimum on food and drink outside the wedding dinner", "Rental price only in their brochure (Dropbox link in the email)", "Distance to the beach not stated (map pin is a guess)"],dates:"8 to 10 Oct booked. Free Mon 27 to Thu 30 Sep, or Mon 11 to Thu 14 Oct",music:"Not said yet",dep:"Not said yet",next:"Open the Dropbox brochure for the rental price, then decide on a midweek date",pdfs:[["2027 calendar","pescaia-2027-calendar.pdf"]],mail:"thread-f:1884036765574572036|msg-f:1884083760892798201"},
 {n:"Valdonica",ll:[42.98, 11.04],ph:["https://image.bridebook.com/weddingsuppliers/venue/it1gANR0yY/br8_Z0-01-vineyard-table-night.jpg/dpr=2,fit=cover,g=face,w=600,h=375,quality=80", "https://image.bridebook.com/weddingsuppliers/venue/it1gANR0yY/Ldyubs-02-arch-vineyard.jpg/dpr=2,fit=cover,g=face,w=600,h=375,quality=80", "https://image.bridebook.com/weddingsuppliers/venue/it1gANR0yY/IcP6y5-03-ceremony.jpg/dpr=2,fit=cover,g=face,w=600,h=375,quality=80"],w:"Maremma, Tuscany, Italy",url:"https://www.valdonica.com/weddings",t:"qnnyyqqnn",s:33,c:[19676, 8910, null, 16335, null, 3465, 13200],tot:null,pay:null,pros:["Organic winery with views to the sea, Elba and Giglio", "Rooms €265 a night, October event fee €5,400", "Menus €55 to €165, wine €30 to €40 a head", "10% off Mon to Thu weddings", "Pool and in house coordinator"],cons:["In the hills, not on the coast", "Sleeps 33", "Tent extra for over 50 guests"],dates:"Not asked yet",music:"Not asked yet",dep:"Not asked yet",next:"Enquiry sent 9 Dec, waiting to hear",pdfs:[],mail:"thread-f:1884036766129163989|msg-f:1884036766129163989"},
 {n:"Château Villarlong",ll:[43.27, 2.42],ph:["https://chateauvillarlong.com/wp-content/uploads/2026/06/img-drone-chateau.webp", "https://chateauvillarlong.com/wp-content/uploads/2026/06/P1199629-1024x768.webp", "https://chateauvillarlong.com/wp-content/uploads/2026/06/P1199357.webp", "https://chateauvillarlong.com/wp-content/uploads/2026/11/P1133490-clair.webp"],w:"Carcassonne, France",url:"https://chateauvillarlong.com",t:"ynyyyqnyn",s:64,c:[38775, 0, 4455, 12177, 8415, 6930, 13200],tot:83952,pay:-6048,pros:["€23,500 for 3 nights exclusive hire and rooms (was €27k)", "4th night free if you confirm by end of December", "Sleeps 64 in 12 apartments", "Infinity pool with valley views", "Chapel, barn, wine cellar restaurant and a covered terrace for 130", "Menus from €45 welcome dinner, €70 wedding dinner", "20 mins from Carcassonne"],cons:["Inland, about 1 hr to the sea", "Food minimum €10k, drinks charged on top (my guess is in the costs)", "8 to 11 Oct is their last free date in 2027, so it could go"],dates:"Fri 8 to Mon 11 Oct offered, their last free date in 2027",music:"Not said yet",dep:"Confirm by end of December for the free 4th night",next:"Offer in (via Sarah). Decide by end of Dec for the free 4th night",pdfs:[],mail:"thread-f:1884039497435875751|msg-f:1884039497435875751"}
 ];
@@ -241,7 +234,9 @@ const SORTS = [
  ["Sleeps the most", (a,b) => (+b.s||0)-(+a.s||0)],
  ["Has PDFs", (a,b) => b.pdfs.length-a.pdfs.length || score(b)-score(a)]
 ];
-let cur = 0, ctry = "All";
+let cur = 0, ctry = "All", q = "";
+const hay = v => [v.n,v.w,v.dates,v.music,v.next,...v.pros,...v.cons].join(" ").toLowerCase();
+const match = v => !q || q.split(/\s+/).every(w => hay(v).includes(w));
 const BUDGET = 50000;
 const contrib = v => { const on = Math.min(60, +v.s || 60); return on*1500 + (60-on)*750; };
 const known = v => v.c.reduce((a,x) => a + (x||0), 0) - contrib(v);
@@ -285,6 +280,7 @@ function drawMap(list){
   }
   layer.clearLayers();
   list.forEach((v,i)=>{
+    if(!match(v)) return;
     const pay = v.pay==null ? "Waiting on prices" : v.pay<0 ? fmt(v.pay)+" spare" : "You pay "+fmt(v.pay);
     L.marker(v.ll,{icon:L.divIcon({className:"",html:`<div class="pinn">${i+1}</div>`,iconSize:[28,28],iconAnchor:[14,14]}),zIndexOffset:-i})
      .bindPopup(`<b>${esc(v.n)}</b><br>${esc(v.w)}<br>${pay}<br><a href="#v${i+1}" onclick="jump(${i+1});return false">See the details</a>`).addTo(layer);
@@ -297,10 +293,12 @@ function render(){
   const ordered = []; let html = "";
   G.forEach(([k,t,sub]) => {
     const g = list.filter(v => band(v)===k); if(!g.length) return;
-    html += `<div class="grp ${k}"><h2>${t}</h2><span>${g.length} venue${g.length>1?"s":""} · ${sub}</span></div>`;
-    g.forEach(v => { html += card(v, ordered.length, k); ordered.push(v); });
+    const base = ordered.length; g.forEach(v => ordered.push(v));
+    const shown = g.map((v,x) => [v, base+x]).filter(([v]) => match(v)); if(!shown.length) return;
+    html += `<div class="grp ${k}"><h2>${t}</h2><span>${shown.length} venue${shown.length>1?"s":""} · ${sub}</span></div>`;
+    shown.forEach(([v,i]) => { html += card(v, i, k); });
   });
-  document.getElementById("grid").innerHTML = html;
+  document.getElementById("grid").innerHTML = html || `<p class="nomatch">Nothing matches "${esc(q)}"</p>`;
   drawMap(ordered);
   document.querySelectorAll("#sorts .chip").forEach((b,k) => b.setAttribute("aria-pressed", k===cur));
   document.querySelectorAll("#countries .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.c===ctry));
@@ -310,6 +308,7 @@ document.getElementById("sorts").innerHTML = SORTS.map((s,k) => `<button class="
 document.getElementById("sorts").addEventListener("click", e => {const b=e.target.closest(".chip"); if(b){cur=+b.dataset.k; render();}});
 document.getElementById("countries").innerHTML = COUNTRIES.map(c => `<button class="chip" data-c="${c}">${c==="All"?"All countries":c}<small>${c==="All"?V.length:V.filter(v=>country(v)===c).length}</small></button>`).join("");
 document.getElementById("countries").addEventListener("click", e => {const b=e.target.closest(".chip"); if(b){ctry=b.dataset.c; render(); if(map&&window.L){const l=V.filter(v=>ctry==="All"||country(v)===ctry); map.fitBounds(l.map(v=>v.ll),{padding:[24,24]});}}});
+document.getElementById("q").addEventListener("input", e => {q=e.target.value.trim().toLowerCase(); render();});
 document.getElementById("updated").textContent = "Last updated " + UPDATED + ".";
 render();
 </script>
