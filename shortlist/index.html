@@ -132,6 +132,7 @@ dd{margin:0}
 .gl .amt{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;font-size:16px}
 .gl .amt small{display:block;font-size:11px;font-weight:600;color:var(--soft)}
 .gl .ok .nm small{color:var(--yes)}.gl .over .nm small{color:var(--no)}.gl .over .r{background:var(--no)}
+.gl .ct{font-style:normal;font-size:12px;font-weight:600;color:var(--soft);background:var(--maybebg);padding:1px 7px;border-radius:999px;white-space:nowrap;vertical-align:2px}
 .gl .more{font-size:14px;color:var(--soft);padding:4px 2px}
 </style>
 </head>
@@ -369,7 +370,7 @@ function render(){
   document.getElementById("glance").innerHTML = priced.length ? `<h2>Quick look: what we'd pay</h2><p>Cheapest for us at the top. Tap one to see it.</p><div class="gl">${priced.map(([v,i])=>{
     const k = band(v), amt = v.pay!=null ? fmt(Math.max(0,v.pay)) : "Over A$50k";
     const word = k==="over" ? (v.pay!=null ? "Over by "+fmt(v.pay-BUDGET) : "Over, even before all prices are in") : v.pay<0 ? "Guests cover it, "+fmt(v.pay)+" spare" : "Under by "+fmt(BUDGET-v.pay);
-    return `<a class="${k}" href="#v${i+1}" onclick="jump(${i+1});return false"><span class="r">${i+1}</span><span class="nm">${esc(v.n)}<small>${k==="over"?"❌":"✅"} ${word}</small></span><span class="amt">${amt}<small>we pay</small></span></a>`;}).join("")}${waiting?`<div class="more">⏳ Plus ${waiting} venue${waiting>1?"s":""} still waiting on prices, further down.</div>`:""}</div>` : "";
+    return `<a class="${k}" href="#v${i+1}" onclick="jump(${i+1});return false"><span class="r">${i+1}</span><span class="nm">${esc(v.n)} <em class="ct">${country(v)==="Italy"?"🇮🇹 Italy":"🇫🇷 France"}</em><small>${k==="over"?"❌":"✅"} ${word}</small></span><span class="amt">${amt}<small>we pay</small></span></a>`;}).join("")}${waiting?`<div class="more">⏳ Plus ${waiting} venue${waiting>1?"s":""} still waiting on prices, further down.</div>`:""}</div>` : "";
   document.getElementById("grid").innerHTML = html || `<p class="nomatch">Nothing matches "${esc(q)}"</p>`;
   drawMap(ordered);
   document.querySelectorAll("#sorts .chip").forEach((b,k) => b.setAttribute("aria-pressed", k===cur));
