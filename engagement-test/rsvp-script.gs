@@ -1,9 +1,10 @@
-// Pete & Sarah engagement party RSVPs
+// Sarah & Peter engagement party RSVPs
 // Paste this whole file into Extensions > Apps Script in the "Engagement Party" Google Sheet.
 // Every RSVP from the invite page:
 //   1. adds a line to an "RSVPs" tab (created automatically)
 //   2. ticks Coming or Can't come on the Guests tab when the name matches
 //   3. fills in their email (if blank) and adds dietary needs to Notes
+//   4. emails the party details to guests who say they are coming
 
 const GUESTS_TAB = 'Guests';
 const RSVP_TAB = 'RSVPs';
@@ -36,6 +37,11 @@ function doPost(e) {
     const last = g.getLastRow();
     const vals = g.getRange(1, 1, last, 5).getValues();
 
+    // checked before the new line goes in, so nobody gets the details twice
+    const already = email && rs.getDataRange().getValues().some(function (r) {
+      return r[2] === 'Yes' && String(r[3]).toLowerCase() === email.toLowerCase();
+    });
+
     const results = names.map(function (name, i) {
       const m = findRow_(vals, name), row = m.row;
       if (row) {
@@ -50,7 +56,7 @@ function doPost(e) {
         const stay = clean_(d.stay, 40);
         if (stay && coming) {
           const cell = g.getRange(row, 5), now = String(cell.getValue() || '');
-          if (now.indexOf('Stay: ' + stay) === -1) cell.setValue(now ? now + ' | Stay: ' + stay : 'Stay: ' + stay);
+          if (now.indexOf('Accom: ' + stay) === -1) cell.setValue(now ? now + ' | Stay: ' + stay : 'Accom: ' + stay);
         }
       }
       rs.appendRow([
@@ -61,12 +67,46 @@ function doPost(e) {
       return { name: name, matched: !!row };
     });
 
-    return json_({ ok: true, results: results });
+    // only people found on the guest list get the email
+    let emailed = false;
+    if (coming && results[0].matched && /^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$/.test(email)) {
+      if (!already) {
+        try { sendDetails_(email, names[0]); emailed = true; }
+        catch (mailErr) { console.error(mailErr); } // RSVP is saved either way
+      }
+    }
+
+    return json_({ ok: true, results: results, emailed: emailed });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   } finally {
     lock.releaseLock();
   }
+}
+
+function sendDetails_(to, name) {
+  MailApp.sendEmail({
+    to: to,
+    name: 'Sarah & Peter',
+    subject: 'You\'re on the list! Sarah & Peter, Saturday 3 April',
+    body: [
+      'Hi ' + name.split(' ')[0] + ',',
+      '',
+      'Hope you\'re well! So good you can make it. Here are the details.',
+      '',
+      'Saturday 3 April 2027, 2pm',
+      'Lue Station, Lue Road, Lue NSW 2850',
+      '',
+      'Dress: cocktail. Men, a collared shirt. We\'re on the grass, so ladies go easy on the heels. It could get chilly at night, so bring a jumper.',
+      '',
+      'Accom: if you want to stay the night, we have some accommodation and camping available, mostly camping. Mudgee and Rylstone are also close by.',
+      '',
+      'Just a heads up, no plus ones or kids.',
+      '',
+      'Cheers,',
+      'Sarah & Peter'
+    ].join('\n')
+  });
 }
 
 function rsvpSheet_(ss) {

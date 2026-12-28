@@ -27,7 +27,7 @@ textarea{min-height:96px;resize:vertical}
 button{cursor:pointer;letter-spacing:.2em;text-transform:uppercase;font-size:16px}
 .accom p{margin:4px 0 10px}
 form:has(input[name=coming][value=no]:checked) .accom{display:none}
-.stay p{max-width:320px;margin:0 auto;text-wrap:balance}.stay p+p{margin-top:12px}
+.stay p{max-width:320px;margin:0 auto;text-wrap:balance}.stay p+p{margin-top:12px}.note{margin:-8px auto 20px;max-width:320px;text-wrap:balance}
 .wide{grid-column:1/-1}.choice input:disabled+span{opacity:.5;cursor:default}
 #done{display:none}
 footer{font-size:14px;padding:16px 0 8px;opacity:.7}
@@ -49,8 +49,10 @@ footer{font-size:14px;padding:16px 0 8px;opacity:.7}
 </section>
 <section>
   <h2>RSVP</h2>
+  <p class="note">No plus ones or kids, sorry. Your invite is just for you.</p>
   <form id="form">
     <input id="name" aria-label="Your name" placeholder="Your name" required>
+    <input id="email" type="email" aria-label="Your email" placeholder="Your email" required>
     <div class="choice">
       <label><input type="radio" name="coming" value="yes" required><span>I’m in</span></label>
       <label><input type="radio" name="coming" value="no"><span>Can’t make it</span></label>
@@ -83,11 +85,11 @@ $('form').addEventListener('submit', async e => {
   try {
     if (ENDPOINT) {
       const r = await (await fetch(ENDPOINT, { method: 'POST', body: JSON.stringify({
-        names: [$('name').value], coming: val('coming'), stay: val('stay'),
+        names: [$('name').value], email: $('email').value, coming: val('coming'), stay: val('stay'),
         dietary: f.querySelector('input[aria-label="Dietary needs"]').value,
         message: f.querySelector('textarea').value }) })).json();
       if (!r.ok) throw new Error('failed');
-      msg = 'Thanks, you’re all set.';
+      msg = r.emailed ? 'You’re on the list. We’ve emailed you the details.' : 'Thanks, you’re all set.';
     }
     f.style.display = 'none';
     $('done').textContent = msg;
