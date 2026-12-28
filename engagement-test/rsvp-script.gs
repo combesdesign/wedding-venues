@@ -97,7 +97,7 @@ function sendDetails_(to, name) {
       'Saturday 3 April 2027, 2pm',
       'Lue Station, Lue Road, Lue NSW 2850',
       '',
-      'Dress: cocktail. Men, a collared shirt. We\'re on the grass, so ladies go easy on the heels. It could get chilly at night, so bring a jumper.',
+      'Dress: casual cocktail. Men, a collared shirt. We\'re on the grass, so ladies go easy on the heels. It could get chilly at night, so bring a jumper.',
       '',
       'Accom: if you want to stay the night, we have some accommodation and camping available, mostly camping. Mudgee and Rylstone are also close by.',
       '',
