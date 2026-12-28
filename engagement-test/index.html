@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Pete &amp; Sarah (test)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:#111;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;text-align:center}
+main{max-width:440px;margin:0 auto;padding:0 24px}
+section{padding:64px 0;border-bottom:1px solid #e5e5e5}
+section:last-child{border:0}
+.small{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#666}
+h1{font-size:48px;font-weight:500;line-height:1.1;letter-spacing:-.02em;margin:24px 0}
+h2{font-size:12px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;margin-bottom:32px}
+dl{display:grid;gap:24px}
+dd{font-size:18px;margin-top:4px}
+form{display:grid;gap:12px}
+input,textarea,button{font:inherit;width:100%;padding:14px 16px;border:1px solid #ccc;border-radius:8px;background:#fff;color:#111;text-align:center}
+textarea{min-height:96px;resize:vertical}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice input{position:absolute;opacity:0;width:1px}
+.choice span{display:block;padding:14px 8px;border:1px solid #ccc;border-radius:8px;cursor:pointer}
+.choice input:checked+span{background:#111;border-color:#111;color:#fff}
+.choice input:focus-visible+span{outline:2px solid #111;outline-offset:2px}
+button{background:#111;border-color:#111;color:#fff;cursor:pointer}
+#done{display:none;font-size:18px}
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <p class="small">Test page</p>
+    <h1>Pete &amp; Sarah</h1>
+    <p>are engaged. Come celebrate with us.</p>
+  </section>
+  <section>
+    <h2>Details</h2>
+    <dl>
+      <div><dt class="small">When</dt><dd>3 to 4 April 2027</dd></div>
+      <div><dt class="small">Where</dt><dd>To come</dd></div>
+      <div><dt class="small">Wear</dt><dd>To come</dd></div>
+    </dl>
+  </section>
+  <section>
+    <h2>RSVP</h2>
+    <form id="form">
+      <input id="name" aria-label="Your name" placeholder="Your name" required>
+      <div class="choice">
+        <label><input type="radio" name="coming" value="yes" required><span>I'm in</span></label>
+        <label><input type="radio" name="coming" value="no"><span>Can't make it</span></label>
+      </div>
+      <input aria-label="Dietary needs" placeholder="Dietary needs (optional)">
+      <textarea aria-label="Message" placeholder="Message (optional)"></textarea>
+      <button>Send RSVP</button>
+    </form>
+    <p id="done" role="status">Thanks! This is a test, so nothing was saved.</p>
+  </section>
+</main>
+<script>
+// Personal link: ?g=<code> fills in the guest's name
+try {
+  const g = new URLSearchParams(location.search).get('g');
+  if (g) document.getElementById('name').value = decodeURIComponent(escape(atob(g.replace(/-/g,'+').replace(/_/g,'/')))).trim();
+} catch (e) {}
+document.getElementById('form').addEventListener('submit', e => {
+  e.preventDefault();
+  e.target.style.display = 'none';
+  document.getElementById('done').style.display = 'block';
+});
+</script>
+</body>
+</html>
