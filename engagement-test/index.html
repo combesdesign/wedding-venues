@@ -25,6 +25,8 @@ textarea{min-height:96px;resize:vertical}
 .choice input:checked+span,button{background:#1f4a35;color:#f6f1e4}
 .choice input:focus-visible+span{outline:2px solid #1f4a35;outline-offset:2px}
 button{cursor:pointer;letter-spacing:.2em;text-transform:uppercase;font-size:16px}
+.accom p{margin:4px 0 10px;font-size:19px}
+form:has(input[name=coming][value=no]:checked) .accom{display:none}
 #done{display:none}
 footer{font-size:14px;padding:16px 0 8px;opacity:.7}
 </style>
@@ -39,6 +41,13 @@ footer{font-size:14px;padding:16px 0 8px;opacity:.7}
     <div class="choice">
       <label><input type="radio" name="coming" value="yes" required><span>I’m in</span></label>
       <label><input type="radio" name="coming" value="no"><span>Can’t make it</span></label>
+    </div>
+    <div class="accom">
+      <p>Do you require accommodation?</p>
+      <div class="choice">
+        <label><input type="radio" name="accom" value="yes"><span>Yes please</span></label>
+        <label><input type="radio" name="accom" value="no"><span>No, all sorted</span></label>
+      </div>
     </div>
     <input aria-label="Dietary needs" placeholder="Dietary needs (optional)">
     <textarea aria-label="Message" placeholder="Message (optional)"></textarea>
