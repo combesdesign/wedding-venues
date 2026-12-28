@@ -1,88 +1,140 @@
-// Pete & Sarah engagement party: invite links, RSVPs and Shearers beds.
-// Paste into Extensions > Apps Script in the "Engagement Party" Google Sheet.
-// Guests tab: C Coming, D Can't come, E Notes, H ACCOM, M Invite link, N Bed claimed
+// Pete & Sarah engagement party RSVPs
+// Shearers beds: first 20 who ask get 'Yes' in column N of the Guests tab.
+// Paste this whole file into Extensions > Apps Script in the "Engagement Party" Google Sheet.
+// Every RSVP from the invite page:
+//   1. adds a line to an "RSVPs" tab (created automatically)
+//   2. ticks Coming or Can't come on the Guests tab when the name matches
+//   3. fills in their email (if blank) and adds dietary needs to Notes
 
+const GUESTS_TAB = 'Guests';
+const RSVP_TAB = 'RSVPs';
 const BEDS = 20;
-const CLAIM_GROUP = 'Shearers Q';
-const HOUSES = { 'Cottage': 'the Cottage', 'Tom & Susan House': 'Tom & Susan’s house',
-  'School House': 'the School House', "Ted's": 'Ted’s', "Di's": 'Di’s' };
 
-function doGet(e) {
-  const g = sheet_(), rows = rows_(g);
-  const hit = find_(rows, e && e.parameter && e.parameter.c);
-  return json_(hit ? state_(rows, hit) : { ok: false });
+function doGet() {
+  const g = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(GUESTS_TAB);
+  return json_({ ok: true, left: left_(g) });
+}
+
+function left_(g) {
+  const taken = g.getRange(1, 14, g.getLastRow(), 1).getValues()
+    .filter(function (r) { return r[0] === 'Yes'; }).length;
+  return Math.max(0, BEDS - taken);
 }
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const d = JSON.parse(e.postData.contents);
-    const g = sheet_(), rows = rows_(g), hit = find_(rows, d.c);
-    if (!hit) return json_({ ok: false });
+    const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (d.website) return json_({ ok: true }); // spam trap
 
-    if (d.action === 'bed') {
-      if (hit.v[7] !== CLAIM_GROUP) return json_({ ok: false });
-      if (d.claim && hit.v[13] !== 'Yes' && claimed_(rows) >= BEDS) return json_(state_(rows, hit));
-      set_(g, hit, 14, d.claim ? 'Yes' : '');
-      if (d.claim) { set_(g, hit, 3, true); set_(g, hit, 4, false); }
-    } else if (d.action === 'rsvp') {
-      const coming = d.coming === 'yes';
-      set_(g, hit, 3, coming);
-      set_(g, hit, 4, !coming);
-      if (!coming) set_(g, hit, 14, '');
-      const extra = [];
-      if (clean_(d.dietary)) extra.push('Dietary: ' + clean_(d.dietary));
-      if (clean_(d.message)) extra.push('Message: ' + clean_(d.message));
-      const note = String(hit.v[4] || '');
-      const add = extra.filter(function (x) { return note.indexOf(x) === -1; });
-      if (add.length) set_(g, hit, 5, (note ? [note] : []).concat(add).join(' | '));
-    }
-    SpreadsheetApp.flush();
-    return json_(state_(rows, hit));
+    const names = (d.names || [])
+      .map(function (s) { return clean_(s, 80); })
+      .filter(String)
+      .slice(0, 8);
+    if (!names.length) return json_({ ok: false, error: 'No name given' });
+
+    const coming = d.coming === 'yes';
+    const email = clean_(d.email, 120);
+    const dietary = clean_(d.dietary, 300);
+    const message = clean_(d.message, 1000);
+
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const rs = rsvpSheet_(ss);
+    const g = ss.getSheetByName(GUESTS_TAB);
+    const last = g.getLastRow();
+    const vals = g.getRange(1, 1, last, 5).getValues();
+
+    g.getRange('N4').setValue('Bed claimed').setFontWeight('bold');
+    let bed = '';
+
+    const results = names.map(function (name, i) {
+      const m = findRow_(vals, name), row = m.row;
+      if (row) {
+        g.getRange(row, 3).setValue(coming);
+        g.getRange(row, 4).setValue(!coming);
+        if (email && i === 0 && !vals[row - 1][1]) g.getRange(row, 2).setValue(email);
+        if (dietary && coming) {
+          const note = String(vals[row - 1][4] || '');
+          const add = 'Dietary: ' + dietary;
+          if (note.indexOf(add) === -1) g.getRange(row, 5).setValue(note ? note + ' | ' + add : add);
+        }
+      }
+      // bed: only for people found on the list, and only while there are beds
+      if (row) {
+        const cell = g.getRange(row, 14), had = cell.getValue() === 'Yes';
+        const want = coming && d.stay === 'bed';
+        const got = want && (had || left_(g) > 0);
+        cell.setValue(got ? 'Yes' : '');
+        SpreadsheetApp.flush();
+        if (want) bed = got ? 'yes' : 'full';
+      } else if (coming && d.stay === 'bed') bed = 'unknown';
+      rs.appendRow([
+        new Date(), name, coming ? 'Yes' : 'No', i === 0 ? email : '',
+        dietary, i === 0 ? message : '',
+        row ? (m.how === 'exact' ? 'Yes, row ' + row : 'Probably, row ' + row + ' (' + m.how + ', check it)') : 'NO MATCH, tick them by hand'
+      ]);
+      return { name: name, matched: !!row };
+    });
+
+    return json_({ ok: true, results: results, bed: bed, left: left_(g) });
+  } catch (err) {
+    return json_({ ok: false, error: String(err) });
   } finally {
     lock.releaseLock();
   }
 }
 
-function sheet_() { return SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Guests'); }
-function rows_(g) {
-  return g.getRange(1, 1, g.getLastRow(), 14).getValues()
-    .map(function (v, i) { return { row: i + 1, v: v }; });
-}
-function find_(rows, c) {
-  if (!/^[a-z0-9]{8}$/.test(c || '')) return null;
-  return rows.filter(function (r) { return String(r.v[12]).slice(-11) === '?c=' + c; })[0] || null;
-}
-function set_(g, hit, col, value) { g.getRange(hit.row, col).setValue(value); hit.v[col - 1] = value; }
-function claimed_(rows) {
-  return rows.filter(function (r) { return r.v[7] === CLAIM_GROUP && r.v[13] === 'Yes'; }).length;
-}
-function state_(rows, hit) {
-  const a = String(hit.v[7] || ''), s = { ok: true, name: String(hit.v[0]) };
-  if (a === CLAIM_GROUP) { s.stay = 'claim'; s.mine = hit.v[13] === 'Yes'; s.left = Math.max(0, BEDS - claimed_(rows)); }
-  else if (HOUSES[a]) { s.stay = 'house'; s.place = HOUSES[a]; }
-  else if (a === 'Camp') s.stay = 'camp';
-  else if (a === 'Mudgee' || a === 'Rylstone') { s.stay = 'town'; s.place = a; }
-  else s.stay = 'info';
-  return s;
-}
-function clean_(s) { return String(s || '').replace(/^[=+\-@]+/, '').trim().slice(0, 300); }
-function json_(o) {
-  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+function rsvpSheet_(ss) {
+  let rs = ss.getSheetByName(RSVP_TAB);
+  if (!rs) {
+    rs = ss.insertSheet(RSVP_TAB);
+    rs.appendRow(['When', 'Name', 'Coming', 'Email', 'Dietary', 'Message', 'Found on guest list']);
+    rs.setFrozenRows(1);
+    rs.getRange('A1:G1').setFontWeight('bold');
+  }
+  return rs;
 }
 
-// Run this once: gives every guest their own link in column M. Safe to run again.
-const PAGE = 'https://combesdesign.github.io/wedding-venues/engagement-test/';
-function makeLinks() {
-  const g = sheet_(), rows = rows_(g);
-  g.getRange('M4:N4').setValues([['Invite link', 'Bed claimed']]).setFontWeight('bold');
-  for (let i = 4; i < rows.length; i++) {
-    const v = rows[i].v;
-    if (v[0] === 'Totals') break;
-    if (!v[0] || (v[5] !== 'Guy' && v[5] !== 'Girl')) continue;
-    const old = String(v[12]).match(/\?c=([a-z0-9]{8})$/);
-    const code = old ? old[1] : Utilities.getUuid().replace(/-/g, '').slice(0, 8);
-    g.getRange(rows[i].row, 13).setValue(PAGE + '?c=' + code);
+// Find a guest row. Tries exact full name, then same surname with a similar
+// first name (Maddy / Madeleine), then a unique first name only.
+function findRow_(vals, input) {
+  const want = norm_(input);
+  const wantParts = want.split(' ');
+  const wFirst = wantParts[0], wLast = wantParts.length > 1 ? wantParts[wantParts.length - 1] : '';
+  const rows = [];
+  for (let i = 4; i < vals.length; i++) {
+    const name = String(vals[i][0] || '').trim();
+    if (!name || typeof vals[i][2] !== 'boolean') continue; // only real guest rows
+    rows.push({ row: i + 1, n: norm_(name) });
   }
+  let hit = rows.filter(function (r) { return r.n === want; });
+  if (hit.length === 1) return { row: hit[0].row, how: 'exact' };
+
+  if (wLast) {
+    hit = rows.filter(function (r) {
+      const p = r.n.split(' '), f = p[0], l = p.length > 1 ? p[p.length - 1] : '';
+      return l === wLast && (f.slice(0, 3) === wFirst.slice(0, 3));
+    });
+    if (hit.length === 1) return { row: hit[0].row, how: 'similar name' };
+  }
+
+  hit = rows.filter(function (r) { return r.n === wFirst || r.n.split(' ')[0] === wFirst && r.n.indexOf(' ') === -1; });
+  if (hit.length === 1) return { row: hit[0].row, how: 'first name only' };
+  return { row: 0, how: '' };
+}
+
+function norm_(s) {
+  return String(s || '').toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z\s-]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+function clean_(s, max) {
+  return String(s || '').replace(/^[=+\-@]+/, '').trim().slice(0, max);
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
 }
