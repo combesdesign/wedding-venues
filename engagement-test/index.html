@@ -49,6 +49,13 @@ footer{font-size:14px;padding:16px 0 8px;opacity:.7}
       <label><input type="radio" name="coming" value="yes" required><span>I’m in</span></label>
       <label><input type="radio" name="coming" value="no"><span>Can’t make it</span></label>
     </div>
+    <div class="accom">
+      <p>Not been in touch about a bed?</p>
+      <div class="choice">
+        <label><input type="radio" name="stay" value="Camping"><span>Camping</span></label>
+        <label><input type="radio" name="stay" value="Staying off site"><span>Staying off site</span></label>
+      </div>
+    </div>
     <input aria-label="Dietary needs" placeholder="Dietary needs (optional)">
     <textarea aria-label="Message" placeholder="Message (optional)"></textarea>
     <button>Send RSVP</button>
@@ -70,7 +77,7 @@ $('form').addEventListener('submit', async e => {
   try {
     if (ENDPOINT) {
       const r = await (await fetch(ENDPOINT, { method: 'POST', body: JSON.stringify({
-        names: [$('name').value], coming: val('coming'),
+        names: [$('name').value], coming: val('coming'), stay: val('stay'),
         dietary: f.querySelector('input[aria-label="Dietary needs"]').value,
         message: f.querySelector('textarea').value }) })).json();
       if (!r.ok) throw new Error('failed');
