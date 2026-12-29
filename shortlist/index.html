@@ -90,6 +90,9 @@ dd{margin:0}
 .leaflet-popup-content{font:14px/1.4 Inter,sans-serif;margin:10px 12px}
 .leaflet-popup-content b{font:600 16px Fraunces,serif}
 .leaflet-popup-content a{color:#1f63b5;font-weight:600}
+.vote{display:flex;border-bottom:1px solid var(--line)}.vote button{flex:1;min-height:50px;border:0;background:none;color:var(--soft);font:600 15px Inter,sans-serif;cursor:pointer}.vote button+button{border-left:1px solid var(--line)}.vote button.v-yes[aria-pressed=true]{background:#1f8a4c;color:#fff}.vote button.v-no[aria-pressed=true]{background:#6b6f76;color:#fff}.vote button:focus-visible{outline:3px solid var(--sun);outline-offset:-3px}
+.card.liked{box-shadow:0 0 0 3px #1f8a4c}.card.nope{opacity:.55}
+#votes .chip[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}#votes .chip.share{border-style:dashed}
 .card{scroll-margin-top:70px}.card.flash{box-shadow:0 0 0 3px var(--sun)}
 .grp{grid-column:1/-1;margin:18px 0 -4px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .grp h2{font-size:26px}.grp span{color:var(--soft);font-size:14px}
@@ -149,7 +152,7 @@ dd{margin:0}
 <div class="lim">Our limit: A$50,000. Green = under it, red = over it, grey = still waiting on prices.</div></div>
 <div id="map" role="region" aria-label="Map of the venues"></div>
 </div></header>
-<nav class="bar" aria-label="Filter and sort venues"><div class="srch"><input id="q" type="search" placeholder="Search venues, places, anything…" autocomplete="off" aria-label="Search venues"></div><div class="wrap" id="countries"></div><div class="wrap" id="sorts" style="margin-top:8px"></div></nav>
+<nav class="bar" aria-label="Filter and sort venues"><div class="srch"><input id="q" type="search" placeholder="Search venues, places, anything…" autocomplete="off" aria-label="Search venues"></div><div class="wrap" id="votes" style="margin-bottom:8px"></div><div class="wrap" id="countries"></div><div class="wrap" id="sorts" style="margin-top:8px"></div></nav>
 <main><div class="wrap">
 <section id="glance"></section>
 <div class="grid" id="grid"></div>
@@ -229,9 +232,16 @@ const SORTS = [
  ["Sleeps the most", (a,b) => (+b.s||0)-(+a.s||0)],
  ["Has PDFs", (a,b) => b.pdfs.length-a.pdfs.length || score(b)-score(a)]
 ];
+let st={};try{st=JSON.parse(localStorage.getItem("sl-vote")||"{}")||{}}catch(e){}
+const hid=n=>{let h=2166136261;for(const c of n){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36).padStart(7,"0").slice(-5)};
+let shared=0;try{const P=new URLSearchParams(location.search),z=P.get("s");if(z){const m=z.match(/^Y([0-9a-z]*)N([0-9a-z]*)$/);if(m){const H={};V.forEach(v=>H[hid(v.n)]=v.n);["yes","no"].forEach((k,j)=>{const t=m[j+1];for(let i=0;i+5<=t.length;i+=5){const n=H[t.slice(i,i+5)];if(n){st[n]=k;shared++}}})}history.replaceState(null,"",location.pathname)}}catch(e){}
+const saveV=()=>{try{localStorage.setItem("sl-vote",JSON.stringify(st))}catch(e){}};if(shared)saveV();
+let vf="all";
+const VF=[["all","All"],["yes","✓ Like"],["todo","To sort"],["no","✕ Not for us"]];
+const vshow=v=>vf==="all"||(vf==="todo"?!st[v.n]:st[v.n]===vf);
 let cur = 0, ctry = "All", q = "";
 const hay = v => [v.n,v.w,v.dates,v.music,v.next,...v.pros,...v.cons].join(" ").toLowerCase();
-const match = v => !q || q.split(/\s+/).every(w => hay(v).includes(w));
+const match = v => vshow(v) && (!q || q.split(/\s+/).every(w => hay(v).includes(w)));
 const BUDGET = 50000;
 const contrib = v => { const on = Math.min(60, +v.s || 60); return on*1500 + (60-on)*750; };
 const known = v => v.c.reduce((a,x) => a + (x||0), 0) - contrib(v);
@@ -274,7 +284,8 @@ function card(v, i, k){
   const gal = v.ph.length ? `<div class="galw"><div class="gal">${v.ph.map((u,k)=>`<img src="${esc(u)}" alt="${esc(v.n)} photo ${k+1}" loading="lazy" onerror="this.remove()">`).join("")}</div>${v.ph.length>1?`<span class="cnt">${v.ph.length} photos, swipe</span>`:""}</div>` : `<div class="nophoto">No photos yet</div>`;
 
   const badge = k==="over" ? `<span class="badge">${v.pay!=null?"Over budget":"Already over A$50k on known prices"}</span>` : k==="ok" ? `<span class="badge ok">In budget</span>` : "";
-  return `<article class="card${k==="over"?" over":""}" id="v${i+1}">${gal}
+  const vote = `<div class="vote" role="group" aria-label="Do we like ${esc(v.n)}?"><button class="v-yes" data-n="${esc(v.n)}" data-s="yes" aria-pressed="${st[v.n]==="yes"}">✓ Like</button><button class="v-no" data-n="${esc(v.n)}" data-s="no" aria-pressed="${st[v.n]==="no"}">✕ Not for us</button></div>`;
+  return `<article class="card${k==="over"?" over":""}${st[v.n]==="yes"?" liked":st[v.n]==="no"?" nope":""}" id="v${i+1}">${gal}${vote}
   <div class="head"><span class="rank">${i+1}</span><div><h2>${esc(v.n)}</h2><div class="where">${esc(v.w)}</div><div class="sleep">Sleeps ${esc(v.s)} at the venue</div></div>
    <div class="score"><b>${score(v)}/9</b>ticks</div></div>
   ${money}
@@ -328,12 +339,19 @@ function render(){
   drawMap(ordered);
   document.querySelectorAll("#sorts .chip").forEach((b,k) => b.setAttribute("aria-pressed", k===cur));
   document.querySelectorAll("#countries .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.c===ctry));
+  const cnt=k=>V.filter(v=>k==="all"||(k==="todo"?!st[v.n]:st[v.n]===k)).length;
+  document.getElementById("votes").innerHTML = VF.map(([k,t])=>`<button class="chip" data-v="${k}" aria-pressed="${vf===k}">${t}<small>${cnt(k)}</small></button>`).join("")+`<button class="chip share" id="sharev">Send my picks to Sarah</button>`;
 }
 
 document.getElementById("sorts").innerHTML = SORTS.map((s,k) => `<button class="chip" data-k="${k}">${s[0]}</button>`).join("");
 document.getElementById("sorts").addEventListener("click", e => {const b=e.target.closest(".chip"); if(b){cur=+b.dataset.k; render();}});
 document.getElementById("countries").innerHTML = COUNTRIES.map(c => `<button class="chip" data-c="${c}">${c==="All"?"All countries":c}<small>${c==="All"?V.length:V.filter(v=>country(v)===c).length}</small></button>`).join("");
 document.getElementById("countries").addEventListener("click", e => {const b=e.target.closest(".chip"); if(b){ctry=b.dataset.c; render(); if(map&&window.L){const l=V.filter(v=>ctry==="All"||country(v)===ctry); map.fitBounds(l.map(v=>v.ll),{padding:[24,24]});}}});
+document.getElementById("grid").addEventListener("click", e => {const b=e.target.closest(".vote button"); if(!b) return; const n=b.dataset.n, k=b.dataset.s; if(st[n]===k) delete st[n]; else st[n]=k; saveV(); const y=window.scrollY; render(); window.scrollTo(0,y);});
+document.getElementById("votes").addEventListener("click", async e => {const b=e.target.closest(".chip"); if(!b) return;
+  if(b.id==="sharev"){const g={yes:"",no:""};V.forEach(v=>{if(st[v.n])g[st[v.n]]+=hid(v.n)});const url=location.origin+location.pathname+"?v="+Date.now().toString(36)+"&s=Y"+g.yes+"N"+g.no;
+    try{if(navigator.share&&/Mobi|iPhone|iPad|Android/.test(navigator.userAgent)){await navigator.share({title:"My venue picks",url});return}await navigator.clipboard.writeText(url);b.textContent="Link copied, paste it to Sarah"}catch(err){if(err&&err.name==="AbortError")return;prompt("Copy this link",url)}return}
+  vf=b.dataset.v; render();});
 document.getElementById("q").addEventListener("input", e => {q=e.target.value.trim().toLowerCase(); render();});
 document.getElementById("updated").textContent = "Last updated " + UPDATED + ".";
 render();
