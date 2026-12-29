@@ -31,7 +31,7 @@ h1{font-size:clamp(30px,5vw,46px)}
 .bar .wrap{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;align-items:center}
 .chip{flex:none;font:600 14px Inter,sans-serif;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
-#countries .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+
 .chip small{font-weight:500;opacity:.7;margin-left:4px}
 .chip:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 main{padding:20px max(5vw,16px) 60px}
@@ -94,7 +94,11 @@ dd{margin:0}
 .av{font:600 14px Inter,sans-serif;padding:6px 10px;border-radius:10px;border:1.5px solid}.av.ok{background:#1f8a4c;border-color:#1f8a4c;color:#fff}.av.tbc{border-color:#c58a00;color:#c58a00;background:var(--card)}.av.no{border-color:var(--line);color:var(--soft);background:var(--card)}.av.wait{border:1.5px dashed var(--line);color:var(--soft);background:var(--card)}.av.no s{text-decoration-thickness:1px}
 .vote{display:flex;border-bottom:1px solid var(--line)}.vote button{flex:1;min-height:50px;border:0;background:none;color:var(--soft);font:600 15px Inter,sans-serif;cursor:pointer}.vote button+button{border-left:1px solid var(--line)}.vote button.v-yes[aria-pressed=true]{background:#1f8a4c;color:#fff}.vote button.v-no[aria-pressed=true]{background:#6b6f76;color:#fff}.vote button:focus-visible{outline:3px solid var(--sun);outline-offset:-3px}
 .card.liked{box-shadow:0 0 0 3px #1f8a4c}.card.nope{opacity:.55}
-#votes .chip[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}#votes .chip.share{border-style:dashed}
+#ctl{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.1fr) 40px;gap:6px;overflow:visible}
+#ctl select{min-width:0;width:100%;font:600 13px Inter,sans-serif;color:var(--ink);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235a6b80' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 8px center;border:1.5px solid var(--line);border-radius:12px;min-height:40px;padding:0 20px 0 9px;-webkit-appearance:none;appearance:none;text-overflow:ellipsis}
+#ctl select.on{border-color:var(--sea);color:var(--sea)}
+.sharev{font:600 17px Inter,sans-serif;min-height:40px;padding:0;border-radius:12px;border:1.5px dashed var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
+
 .card{scroll-margin-top:70px}.card.flash{box-shadow:0 0 0 3px var(--sun)}
 .grp{grid-column:1/-1;margin:18px 0 -4px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .grp h2{font-size:26px}.grp span{color:var(--soft);font-size:14px}
@@ -154,7 +158,7 @@ dd{margin:0}
 <div class="lim">Our limit: A$50,000. Green = under it, red = over it, grey = still waiting on prices.</div></div>
 <div id="map" role="region" aria-label="Map of the venues"></div>
 </div></header>
-<nav class="bar" aria-label="Filter and sort venues"><div class="srch"><input id="q" type="search" placeholder="Search venues, places, anything…" autocomplete="off" aria-label="Search venues"></div><div class="wrap" id="votes" style="margin-bottom:8px"></div><div class="wrap" id="countries"></div><div class="wrap" id="sorts" style="margin-top:8px"></div></nav>
+<nav class="bar" aria-label="Filter and sort venues"><div class="srch"><input id="q" type="search" placeholder="Search venues, places, anything…" autocomplete="off" aria-label="Search venues"></div><div class="wrap" id="ctl"><select id="vsel" aria-label="Show"></select><select id="csel" aria-label="Country"></select><select id="ssel" aria-label="Sort by"></select><button class="sharev" id="sharev" aria-label="Send my picks to Sarah" title="Send my picks to Sarah">↗</button></div></nav>
 <main><div class="wrap">
 <section id="glance"></section>
 <div class="grid" id="grid"></div>
@@ -229,7 +233,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 const score = v => [...v.t].filter(c => c === "y").length;
 const SORTS = [
  ["Best match", (a,b) => score(b)-score(a) || (a.pay??1e9)-(b.pay??1e9)],
- ["Free on our dates", (a,b) => okCount(b)-okCount(a) || score(b)-score(a)],
+ ["Free dates first", (a,b) => okCount(b)-okCount(a) || score(b)-score(a)],
  ["Cheapest for us", (a,b) => (a.pay??1e9)-(b.pay??1e9)],
  ["Lowest total", (a,b) => (a.tot??1e9)-(b.tot??1e9)],
  ["Sleeps the most", (a,b) => (+b.s||0)-(+a.s||0)],
@@ -240,7 +244,7 @@ const hid=n=>{let h=2166136261;for(const c of n){h^=c.codePointAt(0);h=Math.imul
 let shared=0;try{const P=new URLSearchParams(location.search),z=P.get("s");if(z){const m=z.match(/^Y([0-9a-z]*)N([0-9a-z]*)$/);if(m){const H={};V.forEach(v=>H[hid(v.n)]=v.n);["yes","no"].forEach((k,j)=>{const t=m[j+1];for(let i=0;i+5<=t.length;i+=5){const n=H[t.slice(i,i+5)];if(n){st[n]=k;shared++}}})}history.replaceState(null,"",location.pathname)}}catch(e){}
 const saveV=()=>{try{localStorage.setItem("sl-vote",JSON.stringify(st))}catch(e){}};if(shared)saveV();
 let vf="all";
-const VF=[["all","All"],["yes","✓ Like"],["todo","To sort"],["no","✕ Not for us"]];
+const VF=[["all","All"],["yes","✓ Liked"],["todo","To sort"],["no","✕ Nope"]];
 const vshow=v=>vf==="all"||(vf==="todo"?!st[v.n]:st[v.n]===vf);
 let cur = 0, ctry = "All", q = "";
 const hay = v => [v.n,v.w,v.dates,v.music,v.next,...v.pros,...v.cons].join(" ").toLowerCase();
@@ -349,21 +353,19 @@ function render(){
     return `<a class="${k}" href="#v${i+1}" onclick="jump(${i+1});return false"><span class="r">${i+1}</span><span class="nm">${esc(v.n)} <em class="ct">${FLAG[country(v)]}</em><small>${k==="over"?"❌":"✅"} ${word}</small></span><span class="amt">${amt}<small>we pay</small></span></a>`;}).join("")}${waiting?`<div class="more">⏳ Plus ${waiting} venue${waiting>1?"s":""} still waiting on prices, further down.</div>`:""}</div>` : "";
   document.getElementById("grid").innerHTML = html || `<p class="nomatch">Nothing matches "${esc(q)}"</p>`;
   drawMap(ordered);
-  document.querySelectorAll("#sorts .chip").forEach((b,k) => b.setAttribute("aria-pressed", k===cur));
-  document.querySelectorAll("#countries .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.c===ctry));
   const cnt=k=>V.filter(v=>k==="all"||(k==="todo"?!st[v.n]:st[v.n]===k)).length;
-  document.getElementById("votes").innerHTML = VF.map(([k,t])=>`<button class="chip" data-v="${k}" aria-pressed="${vf===k}">${t}<small>${cnt(k)}</small></button>`).join("")+`<button class="chip share" id="sharev">Send my picks to Sarah</button>`;
+  const vs=document.getElementById("vsel"); vs.innerHTML = VF.map(([k,t])=>`<option value="${k}"${vf===k?" selected":""}>${k==="all"?"All":t} ${cnt(k)}</option>`).join(""); vs.classList.toggle("on",vf!=="all");
+  document.getElementById("csel").classList.toggle("on",ctry!=="All"); document.getElementById("ssel").classList.toggle("on",cur!==0);
 }
 
-document.getElementById("sorts").innerHTML = SORTS.map((s,k) => `<button class="chip" data-k="${k}">${s[0]}</button>`).join("");
-document.getElementById("sorts").addEventListener("click", e => {const b=e.target.closest(".chip"); if(b){cur=+b.dataset.k; render();}});
-document.getElementById("countries").innerHTML = COUNTRIES.map(c => `<button class="chip" data-c="${c}">${c==="All"?"All countries":c}<small>${c==="All"?V.length:V.filter(v=>country(v)===c).length}</small></button>`).join("");
-document.getElementById("countries").addEventListener("click", e => {const b=e.target.closest(".chip"); if(b){ctry=b.dataset.c; render(); if(map&&window.L){const l=V.filter(v=>ctry==="All"||country(v)===ctry); map.fitBounds(l.map(v=>v.ll),{padding:[24,24]});}}});
+document.getElementById("ssel").innerHTML = SORTS.map((x,k) => `<option value="${k}">${x[0]}</option>`).join("");
+document.getElementById("ssel").addEventListener("change", e => {cur=+e.target.value; render();});
+document.getElementById("csel").innerHTML = COUNTRIES.map(c => `<option value="${c}">${c==="All"?"All places":c+" "+V.filter(v=>country(v)===c).length}</option>`).join("");
+document.getElementById("csel").addEventListener("change", e => {ctry=e.target.value; render(); if(map&&window.L){const l=V.filter(v=>ctry==="All"||country(v)===ctry); if(l.length) map.fitBounds(l.map(v=>v.ll),{padding:[24,24]});}});
 document.getElementById("grid").addEventListener("click", e => {const b=e.target.closest(".vote button"); if(!b) return; const n=b.dataset.n, k=b.dataset.s; if(st[n]===k) delete st[n]; else st[n]=k; saveV(); const y=window.scrollY; render(); window.scrollTo(0,y);});
-document.getElementById("votes").addEventListener("click", async e => {const b=e.target.closest(".chip"); if(!b) return;
-  if(b.id==="sharev"){const g={yes:"",no:""};V.forEach(v=>{if(st[v.n])g[st[v.n]]+=hid(v.n)});const url=location.origin+location.pathname+"?v="+Date.now().toString(36)+"&s=Y"+g.yes+"N"+g.no;
-    try{if(navigator.share&&/Mobi|iPhone|iPad|Android/.test(navigator.userAgent)){await navigator.share({title:"My venue picks",url});return}await navigator.clipboard.writeText(url);b.textContent="Link copied, paste it to Sarah"}catch(err){if(err&&err.name==="AbortError")return;prompt("Copy this link",url)}return}
-  vf=b.dataset.v; render();});
+document.getElementById("vsel").addEventListener("change", e => {vf=e.target.value; render();});
+document.getElementById("sharev").addEventListener("click", async e => {const b=e.currentTarget; const g={yes:"",no:""};V.forEach(v=>{if(st[v.n])g[st[v.n]]+=hid(v.n)});const url=location.origin+location.pathname+"?v="+Date.now().toString(36)+"&s=Y"+g.yes+"N"+g.no;
+  try{if(navigator.share&&/Mobi|iPhone|iPad|Android/.test(navigator.userAgent)){await navigator.share({title:"My venue picks",url});return}await navigator.clipboard.writeText(url);b.textContent="✓";alert("Link copied, paste it to Sarah");setTimeout(()=>b.textContent="↗",2500)}catch(err){if(err&&err.name==="AbortError")return;prompt("Copy this link",url)}});
 document.getElementById("q").addEventListener("input", e => {q=e.target.value.trim().toLowerCase(); render();});
 document.getElementById("updated").textContent = "Last updated " + UPDATED + ".";
 render();
