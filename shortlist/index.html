@@ -146,11 +146,11 @@ dd{margin:0}
 <header class="top"><div class="wrap">
 <a class="back" href="../">← All seaside venues</a>
 <h1>Our wedding venue shortlist</h1>
-<p class="lede">Early October 2027, 60 guests, 3 nights. Every venue we've been talking to: what it costs, the good bits, the catch, and the PDFs they sent. Prices in A$ at about A$1.65 to the euro.</p>
+<p class="lede">Late Sept or early Oct 2027, 75 guests plus us, 3 nights. Every venue we've been talking to: what it costs, the good bits, the catch, and the PDFs they sent. Prices in A$ at about A$1.65 to the euro.</p>
 <p class="lede" id="updated"></p>
 <div class="how"><h3>How the money works</h3><ol>
-<li><b class="n">1</b><span>The venue gives us a <b>bill</b> for the whole weekend.</span></li>
-<li><b class="n">2</b><span><b>Guests chip in</b>: A$1,500 each if they sleep at the venue, A$750 each if they stay nearby.</span></li>
+<li><b class="n">1</b><span>The venue gives us a <b>bill</b> for the whole weekend. Anyone who can't sleep there gets a nearby room that <b>we cover</b> (about A$130 a person a night, 3 nights), added to the bill.</span></li>
+<li><b class="n">2</b><span><b>Guests chip in</b>: 75 guests × A$1,500 each = A$112,500, whether they sleep at the venue or nearby.</span></li>
 <li><b class="n">3</b><span>Whatever is left is what <b>we pay</b>.</span></li></ol>
 <div class="lim">Our limit: A$50,000. Green = under it, red = over it, grey = still waiting on prices.</div></div>
 </div></header>
@@ -246,8 +246,12 @@ let cur = 0, ctry = "All", q = "";
 const hay = v => [v.n,v.w,v.dates,v.music,v.next,...v.pros,...v.cons].join(" ").toLowerCase();
 const match = v => vshow(v) && (!q || q.split(/\s+/).every(w => hay(v).includes(w)));
 const BUDGET = 50000;
-const contrib = v => { const on = Math.min(60, +v.s || 60); return on*1500 + (60-on)*750; };
-const known = v => v.c.reduce((a,x) => a + (x||0), 0) - contrib(v);
+const GUESTS = 75, EACH = 1500, NEAR = 130, NIGHTS = 3;
+const onsite = v => v.on != null ? v.on : Math.min(GUESTS, Math.max(0, (+v.s || 0) - 2));
+const offsite = v => (GUESTS - onsite(v)) * NEAR * NIGHTS;
+const contrib = v => GUESTS * EACH;
+const known = v => v.c.reduce((a,x) => a + (x||0), 0) + offsite(v) - contrib(v);
+V.forEach(v => { if(v.c.every(x => x != null)){ v.tot = v.c.reduce((a,x)=>a+x,0) + offsite(v); v.pay = v.tot - contrib(v); } else { v.tot = null; v.pay = null; } });
 const band = v => v.pay != null ? (v.pay > BUDGET ? "over" : "ok") : (known(v) > BUDGET ? "over" : "wait");
 const country = v => /Italy/.test(v.w) ? "Italy" : /Portugal/.test(v.w) ? "Portugal" : /Greece/.test(v.w) ? "Greece" : /Spain/.test(v.w) ? "Spain" : "France";
 const FLAG = {Italy:"🇮🇹 Italy",France:"🇫🇷 France",Portugal:"🇵🇹 Portugal",Greece:"🇬🇷 Greece",Spain:"🇪🇸 Spain"};
@@ -263,9 +267,9 @@ function avHtml(v){
 function card(v, i, k){
   const ticks = TICKS.map((l,k) => {const c=v.t[k]; return `<span class="t ${c}">${c==="y"?"✓":c==="n"?"✗":"?"} ${l}</span>`}).join("");
   const rows = COSTS.map((l,k) => `<tr><td>${l}</td><td>${v.c[k]==null?"Waiting":v.c[k]===0?"Included":fmt(v.c[k])}</td></tr>`).join("");
-  const on = Math.min(60, +v.s || 60), near = 60 - on, gc = contrib(v);
+  const on = onsite(v), near = GUESTS - on, gc = contrib(v), off = offsite(v);
   const missing = COSTS.filter((l,k) => v.c[k]==null);
-  const sofar = v.c.reduce((a,x) => a + (x||0), 0);
+  const sofar = v.c.reduce((a,x) => a + (x||0), 0) + off;
   let verdict, bigTxt, bigCls, eq;
   if(v.pay != null){
     const pay = Math.max(0, v.pay);
@@ -284,9 +288,10 @@ function card(v, i, k){
   const money = `<div class="mbox">${verdict}
    <div class="big"><small>We pay</small><strong class="${bigCls}">${bigTxt}</strong></div>${bar}
    <div class="sum">
-    <div><span>Venue bill${v.pay==null?" (prices in so far)":""}</span><span>${fmt(v.pay!=null?v.tot:sofar)}</span></div>
+    <div><span>Venue bill${v.pay==null?" (prices in so far)":""}</span><span>${fmt((v.pay!=null?v.tot:sofar)-off)}</span></div>
+    ${near?`<div><span>Nearby rooms we cover</span><span>+ ${fmt(off)}</span></div><div class="sub">${near} guests × A$${NEAR} × ${NIGHTS} nights</div>`:""}
     <div><span>Guests chip in</span><span>− ${fmt(gc)}</span></div>
-    <div class="sub">${on} sleeping there × A$1,500${near?` + ${near} nearby × A$750`:""}</div>
+    <div class="sub">${GUESTS} guests × A$1,500 (${on} at the venue${near?`, ${near} nearby`:""})</div>
     ${eq}
    </div></div>`;
   const links = [`<a href="${esc(v.url)}" target="_blank" rel="noopener">Website</a>`, `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.n+" "+v.w)}" target="_blank" rel="noopener">Map</a>`]
