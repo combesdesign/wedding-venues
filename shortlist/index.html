@@ -90,7 +90,7 @@ dd{margin:0}
 .leaflet-popup-content{font:14px/1.4 Inter,sans-serif;margin:10px 12px}
 .leaflet-popup-content b{font:600 16px Fraunces,serif}
 .leaflet-popup-content a{color:#1f63b5;font-weight:600}
-.avs{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--sea2)}.avs .lbl{width:100%;font:700 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.avs{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px}.avs .lbl{width:100%;font:700 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
 .av{font:600 14px Inter,sans-serif;padding:6px 10px;border-radius:10px;border:1.5px solid}.av.ok{background:#1f8a4c;border-color:#1f8a4c;color:#fff}.av.tbc{border-color:#c58a00;color:#c58a00;background:var(--card)}.av.no{border-color:var(--line);color:var(--soft);background:var(--card)}.av.wait{border:1.5px dashed var(--line);color:var(--soft);background:var(--card)}.av.no s{text-decoration-thickness:1px}
 .vote{display:flex;border-bottom:1px solid var(--line)}.vote button{flex:1;min-height:50px;border:0;background:none;color:var(--soft);font:600 15px Inter,sans-serif;cursor:pointer}.vote button+button{border-left:1px solid var(--line)}.vote button.v-yes[aria-pressed=true]{background:#1f8a4c;color:#fff}.vote button.v-no[aria-pressed=true]{background:#6b6f76;color:#fff}.vote button:focus-visible{outline:3px solid var(--sun);outline-offset:-3px}
 .card.liked{box-shadow:0 0 0 3px #1f8a4c}.card.nope{opacity:.55}
@@ -296,9 +296,10 @@ function card(v, i, k){
 
   const badge = k==="over" ? `<span class="badge">${v.pay!=null?"Over budget":"Already over A$50k on known prices"}</span>` : k==="ok" ? `<span class="badge ok">In budget</span>` : "";
   const vote = `<div class="vote" role="group" aria-label="Do we like ${esc(v.n)}?"><button class="v-yes" data-n="${esc(v.n)}" data-s="yes" aria-pressed="${st[v.n]==="yes"}">✓ Like</button><button class="v-no" data-n="${esc(v.n)}" data-s="no" aria-pressed="${st[v.n]==="no"}">✕ Not for us</button></div>`;
-  return `<article class="card${k==="over"?" over":""}${st[v.n]==="yes"?" liked":st[v.n]==="no"?" nope":""}" id="v${i+1}">${avHtml(v)}${gal}${vote}
+  return `<article class="card${k==="over"?" over":""}${st[v.n]==="yes"?" liked":st[v.n]==="no"?" nope":""}" id="v${i+1}">${gal}${vote}
   <div class="head"><span class="rank">${i+1}</span><div><h2>${esc(v.n)}</h2><div class="where">${esc(v.w)}</div><div class="sleep">Sleeps ${esc(v.s)} at the venue</div></div>
    <div class="score"><b>${score(v)}/9</b>ticks</div></div>
+  ${avHtml(v)}
   ${money}
   <div class="ticks">${ticks}</div>
   <div class="body">
