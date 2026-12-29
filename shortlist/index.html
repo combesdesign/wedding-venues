@@ -245,7 +245,7 @@ let shared=0;try{const P=new URLSearchParams(location.search),z=P.get("s");if(z)
 const saveV=()=>{try{localStorage.setItem("sl-vote",JSON.stringify(st))}catch(e){}};if(shared)saveV();
 let vf="all";
 const VF=[["all","All"],["yes","✓ Liked"],["todo","To sort"],["no","✕ Nope"]];
-const vshow=v=>vf==="all"||(vf==="todo"?!st[v.n]:st[v.n]===vf);
+const vshow=v=>vf==="all"?st[v.n]!=="no":(vf==="todo"?!st[v.n]:st[v.n]===vf);
 let cur = 0, ctry = "All", q = "";
 const hay = v => [v.n,v.w,v.dates,v.music,v.next,...v.pros,...v.cons].join(" ").toLowerCase();
 const match = v => vshow(v) && (!q || q.split(/\s+/).every(w => hay(v).includes(w)));
@@ -353,7 +353,7 @@ function render(){
     return `<a class="${k}" href="#v${i+1}" onclick="jump(${i+1});return false"><span class="r">${i+1}</span><span class="nm">${esc(v.n)} <em class="ct">${FLAG[country(v)]}</em><small>${k==="over"?"❌":"✅"} ${word}</small></span><span class="amt">${amt}<small>we pay</small></span></a>`;}).join("")}${waiting?`<div class="more">⏳ Plus ${waiting} venue${waiting>1?"s":""} still waiting on prices, further down.</div>`:""}</div>` : "";
   document.getElementById("grid").innerHTML = html || `<p class="nomatch">Nothing matches "${esc(q)}"</p>`;
   drawMap(ordered);
-  const cnt=k=>V.filter(v=>k==="all"||(k==="todo"?!st[v.n]:st[v.n]===k)).length;
+  const cnt=k=>V.filter(v=>k==="all"?st[v.n]!=="no":(k==="todo"?!st[v.n]:st[v.n]===k)).length;
   const vs=document.getElementById("vsel"); vs.innerHTML = VF.map(([k,t])=>`<option value="${k}"${vf===k?" selected":""}>${k==="all"?"All":t} ${cnt(k)}</option>`).join(""); vs.classList.toggle("on",vf!=="all");
   document.getElementById("csel").classList.toggle("on",ctry!=="All"); document.getElementById("ssel").classList.toggle("on",cur!==0);
 }
