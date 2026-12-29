@@ -7,8 +7,6 @@
 <title>Our venue shortlist · Pete & Sarah</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
@@ -85,7 +83,6 @@ dd{margin:0}
 .galw{position:relative}
 .galw .cnt{position:absolute;right:10px;bottom:10px;background:#000a;color:#fff;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;pointer-events:none}
 .nophoto{aspect-ratio:16/10;display:grid;place-items:center;background:linear-gradient(160deg,var(--sea2),light-dark(#f4ecdc,#1b3250));color:var(--soft);font-size:14px}
-#map{height:clamp(300px,45vh,440px);border-radius:18px;margin-top:20px;border:1px solid var(--line);z-index:1}
 .pinn{background:var(--sea);color:#fff;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px Inter,sans-serif;border:2px solid #fff;box-shadow:0 2px 6px #0005}
 .leaflet-popup-content{font:14px/1.4 Inter,sans-serif;margin:10px 12px}
 .leaflet-popup-content b{font:600 16px Fraunces,serif}
@@ -156,7 +153,6 @@ dd{margin:0}
 <li><b class="n">2</b><span><b>Guests chip in</b>: A$1,500 each if they sleep at the venue, A$750 each if they stay nearby.</span></li>
 <li><b class="n">3</b><span>Whatever is left is what <b>we pay</b>.</span></li></ol>
 <div class="lim">Our limit: A$50,000. Green = under it, red = over it, grey = still waiting on prices.</div></div>
-<div id="map" role="region" aria-label="Map of the venues"></div>
 </div></header>
 <nav class="bar" aria-label="Filter and sort venues"><div class="srch"><input id="q" type="search" placeholder="Search venues, places, anything…" autocomplete="off" aria-label="Search venues"></div><div class="wrap" id="ctl"><select id="vsel" aria-label="Show"></select><select id="csel" aria-label="Country"></select><select id="ssel" aria-label="Sort by"></select><button class="sharev" id="sharev" aria-label="Send my picks to Sarah" title="Send my picks to Sarah">↗</button></div></nav>
 <main><div class="wrap">
@@ -352,7 +348,6 @@ function render(){
     const word = k==="over" ? (v.pay!=null ? "Over by "+fmt(v.pay-BUDGET) : "Over, even before all prices are in") : v.pay<0 ? "Guests cover it, "+fmt(v.pay)+" spare" : "Under by "+fmt(BUDGET-v.pay);
     return `<a class="${k}" href="#v${i+1}" onclick="jump(${i+1});return false"><span class="r">${i+1}</span><span class="nm">${esc(v.n)} <em class="ct">${FLAG[country(v)]}</em><small>${k==="over"?"❌":"✅"} ${word}</small></span><span class="amt">${amt}<small>we pay</small></span></a>`;}).join("")}${waiting?`<div class="more">⏳ Plus ${waiting} venue${waiting>1?"s":""} still waiting on prices, further down.</div>`:""}</div>` : "";
   document.getElementById("grid").innerHTML = html || `<p class="nomatch">Nothing matches "${esc(q)}"</p>`;
-  drawMap(ordered);
   const cnt=k=>V.filter(v=>k==="all"||(k==="todo"?!st[v.n]:st[v.n]===k)).length;
   const vs=document.getElementById("vsel"); vs.innerHTML = VF.map(([k,t])=>`<option value="${k}"${vf===k?" selected":""}>${t} ${cnt(k)}</option>`).join(""); vs.classList.toggle("on",vf!=="todo");
   document.getElementById("csel").classList.toggle("on",ctry!=="All"); document.getElementById("ssel").classList.toggle("on",cur!==0);
